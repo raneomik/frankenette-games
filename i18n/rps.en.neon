@@ -1,0 +1,61 @@
+title: Rock Paper Scissors
+description: "Play Rock Paper Scissors Lizard Spock online, against a friend or the computer."
+inviteDescription: "You're invited to a game of Rock Paper Scissors Lizard Spock: open the link to play."
+lobbyTitle: Rock Paper Scissors - Lobby
+hand:
+    rock: rock
+    paper: paper
+    scissors: scissors
+    lizard: lizard
+    spock: Spock
+
+# tooltip grid, <my hand>.<other hand>: verb and noun both change with the pair (cs: tupí nůžky / drtí ještěra)
+beats:
+    rock:
+        scissors: {verb: "crushes", hand: "scissors"}
+        lizard: {verb: "crushes", hand: "lizard"}
+    paper:
+        rock: {verb: "covers", hand: "rock"}
+        spock: {verb: "disproves", hand: "Spock"}
+    scissors:
+        paper: {verb: "cuts", hand: "paper"}
+        lizard: {verb: "decapitates", hand: "lizard"}
+    lizard:
+        paper: {verb: "eats", hand: "paper"}
+        spock: {verb: "poisons", hand: "Spock"}
+    spock:
+        scissors: {verb: "smashes", hand: "scissors"}
+        rock: {verb: "vaporizes", hand: "rock"}
+
+beatenBy:
+    rock:
+        paper: {verb: "covered\u00A0by", hand: "paper"}
+        spock: {verb: "vaporized\u00A0by", hand: "Spock"}
+    paper:
+        scissors: {verb: "cut\u00A0by", hand: "scissors"}
+        lizard: {verb: "eaten\u00A0by", hand: "lizard"}
+    scissors:
+        rock: {verb: "crushed\u00A0by", hand: "rock"}
+        spock: {verb: "smashed\u00A0by", hand: "Spock"}
+    lizard:
+        rock: {verb: "crushed\u00A0by", hand: "rock"}
+        scissors: {verb: "decapitated\u00A0by", hand: "scissors"}
+    spock:
+        paper: {verb: "disproved\u00A0by", hand: "paper"}
+        lizard: {verb: "poisoned\u00A0by", hand: "lizard"}
+
+rules: The rules
+rulesHint: "Five hands, each beats two others."
+playHand: Play %hand%
+ready: ready
+hiddenHand: hidden hand
+draw: Draw! You both played the same hand.
+win: You win!
+lose: You lose.
+hasPlayed: has played.
+thinking: is thinking…
+nextRound: Pick a hand to play the next round.
+soloHint: Pick a hand to play against the computer while you wait.
+
+notYet: Your opponent hasn't played yet.
+moveIn: Your move is in.

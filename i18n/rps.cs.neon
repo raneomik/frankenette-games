@@ -1,0 +1,61 @@
+title: "Kámen, nůžky, papír"
+description: "Zahrajte si online Kámen, nůžky, papír, ještěr, Spock proti kamarádovi nebo počítači."
+inviteDescription: "Zveme tě na hru Kámen, nůžky, papír, ještěr, Spock: otevři odkaz a hraj."
+lobbyTitle: "Kámen, nůžky, papír - Lobby"
+hand:
+    rock: kámen
+    scissors: nůžky
+    paper: papír
+    lizard: ještěr
+    spock: Spock
+
+# tooltip grid, <my hand>.<other hand>: verb and noun both change with the pair (cs: tupí nůžky / drtí ještěra)
+beats:
+    rock:
+        scissors: {verb: "tupí", hand: "nůžky"}
+        lizard: {verb: "drtí", hand: "ještěra"}
+    paper:
+        rock: {verb: "balí", hand: "kámen"}
+        spock: {verb: "usvědčuje", hand: "Spocka"}
+    scissors:
+        paper: {verb: "stříhají", hand: "papír"}
+        lizard: {verb: "stínají hlavu", hand: "ještěrovi"}
+    lizard:
+        paper: {verb: "žere", hand: "papír"}
+        spock: {verb: "tráví", hand: "Spocka"}
+    spock:
+        scissors: {verb: "rozbíjí", hand: "nůžky"}
+        rock: {verb: "vypaří", hand: "kámen"}
+
+beatenBy:
+    rock:
+        paper: {verb: "je\u00A0zabalen", hand: "papírem"}
+        spock: {verb: "je\u00A0vypařen", hand: "Spockem"}
+    paper:
+        scissors: {verb: "je\u00A0rozstříhán", hand: "nůžkami"}
+        lizard: {verb: "je\u00A0sežrán", hand: "ještěrem"}
+    scissors:
+        rock: {verb: "jsou\u00A0ztupené", hand: "kamenem"}
+        spock: {verb: "jsou\u00A0rozbité", hand: "Spockem"}
+    lizard:
+        rock: {verb: "je\u00A0rozdrcen", hand: "kamenem"}
+        scissors: {verb: "je\u00A0sťat", hand: "nůžkami"}
+    spock:
+        paper: {verb: "je\u00A0usvědčen", hand: "papírem"}
+        lizard: {verb: "je\u00A0otráven", hand: "ještěrem"}
+
+rules: Pravidla
+rulesHint: "Pět gest, každé poráží dvě jiná."
+playHand: "Zahrát: %hand%"
+ready: 'připraven(a)'
+hiddenHand: skrytý tah
+draw: Remíza! Oba jste zahráli totéž.
+win: Vyhráváš!
+lose: Prohráváš.
+hasPlayed: 'zahrál(a).'
+thinking: přemýšlí…
+nextRound: Vyber gesto a zahraj další kolo.
+soloHint: "Než někdo přijde, vyber gesto a zahraj si proti počítači."
+
+notYet: Soupeř ještě nehrál.
+moveIn: Tvůj tah je zaznamenán.

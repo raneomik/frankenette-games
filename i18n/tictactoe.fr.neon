@@ -1,0 +1,27 @@
+title: Morpion
+description: "Jouez au morpion en ligne, contre un ami ou contre l'ordinateur."
+inviteDescription: "On vous invite à une partie de morpion : ouvrez le lien pour jouer."
+lobbyTitle: Morpion - Salon
+rules: Les règles
+rulesHint: "Trois 'X' ou 'O' alignés pour gagner. 'X' commence."
+
+cell: "Ligne %row%, colonne %col%"
+empty: vide
+yourTurn: À toi de jouer.
+theirTurn: "%player% réfléchit…"
+win: Tu as gagné !
+lose: Tu as perdu.
+draw: Match nul.
+rematch: Revanche
+spectating: "Cette partie est complète : tu la regardes."
+soloHint: Joue contre l'ordinateur en attendant.
+hasPlayed: a joué.
+rematchStarted: a lancé une revanche.
+
+unknownMove: Coup inconnu.
+outOfBounds: Coup en dehors du plateau.
+over: "Cette partie est terminée : lance une revanche."
+taken: Cette case est déjà prise.
+notYourTurn: Ce n'est pas ton tour.
+spectator: "Cette partie est complète : tu peux seulement regarder."
+noRematch: Il n'y a rien à recommencer.

@@ -1,0 +1,10 @@
+{* list items only: rendered by the page and by Mercure (waitingRooms.stream.latte), so the <details> around keeps its open state *}
+{parameters array $rooms}
+{varType App\Model\Game\Room\Value\WaitingRoom $waitingRoom}
+
+{* locale: locale(): the Mercure rendering has no presenter to carry the persistent locale *}
+<li n:foreach="$rooms as $waitingRoom" class="list-row grid-cols-1">
+    <a n:href=":Game:TicTacToe:game $waitingRoom->id, locale: locale()" class="btn w-full">
+        {_'game.playAgainst', [player => $waitingRoom->lonelyPlayer]}
+    </a>
+</li>

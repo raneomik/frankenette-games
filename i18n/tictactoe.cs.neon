@@ -1,0 +1,27 @@
+title: Piškvorky
+description: "Hrajte piškvorky 3×3 online, s kamarádem nebo proti počítači."
+inviteDescription: "Jste zváni na partii piškvorek: otevřete odkaz a hrajte."
+lobbyTitle: Piškvorky - Herna
+rules: Pravidla
+rulesHint: "Vyhrává tři v řadě. 'X' začíná."
+
+cell: "Řádek %row%, sloupec %col%"
+empty: prázdné
+yourTurn: Jsi na tahu.
+theirTurn: "%player% přemýšlí…"
+win: "Vyhrál(a) jsi!"
+lose: "Prohrál(a) jsi."
+draw: Remíza.
+rematch: Odveta
+spectating: "Hra je plná: jen se díváš."
+soloHint: "Než někdo přijde, zahraj si proti počítači."
+hasPlayed: "táhl(a)."
+rematchStarted: "spustil(a) odvetu."
+
+unknownMove: Neznámý tah.
+outOfBounds: Tah mimo hru.
+over: "Hra skončila: spusť odvetu."
+taken: Toto pole je už obsazené.
+notYourTurn: Nejsi na tahu.
+spectator: "Hra je plná: můžeš se jen dívat."
+noRematch: Není co začít znovu.

@@ -1,0 +1,23 @@
+services:
+	- App\Core\RouterFactory::createRouter
+	- App\Core\Database\SqliteConfigurator
+	- App\Model\Game\Engine\EventStore
+	- App\Model\Game\Engine\GamePlay
+	- App\Model\Game\RockPaperScissors\RockPaperScissorsEngine
+	- App\Presentation\Seo\SeoPresenter(indexNowKey: %indexNowKey%)
+	- App\Model\Game\TicTacToe\TicTacToeEngine
+
+	database.default.connection:
+		setup:
+			- '$onConnect[]' = [@App\Core\Database\SqliteConfigurator, configure]
+
+
+search:
+	-	in: %appDir%
+		classes:
+			- *Facade
+			- *Factory
+			- *Repository
+			- *Service
+			- *Resolver
+			- App\Model\Service\**

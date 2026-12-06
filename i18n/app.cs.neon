@@ -1,0 +1,31 @@
+close: Zavřít
+language: Jazyk
+lightTheme: Světlý motiv
+source: Zdrojový kód na GitHubu
+backHome: Zpět na úvodní stránku
+copy: Kopírovat
+copied: zkopírováno!
+push:
+    notify: '🔔 Upozornit mě, až se někdo připojí'
+    waiting: ⏳ Ověřování povolení...
+    blocked: 🔕 Upozornění blokováno
+    error: 🔕 Upozornění nedostupné
+
+error:
+    code: chyba %code%
+    4xx:
+        title: Jejda...
+        text: "Váš prohlížeč odeslal požadavek, kterému server nerozumí nebo jej nedokáže zpracovat."
+    429:
+        title: Zpomalte
+        text: "Příliš mnoho požadavků v krátké době. Počkejte %count% sekundu a zkuste to znovu.|Příliš mnoho požadavků v krátké době. Počkejte %count% sekundy a zkuste to znovu.|Příliš mnoho požadavků v krátké době. Počkejte %count% sekund a zkuste to znovu."
+    403:
+        title: Přístup odepřen
+        text: "Nemáte oprávnění k zobrazení této stránky. Pokud se domníváte, že byste ji měli vidět, kontaktujte správce webu."
+    404:
+        title: Stránka nenalezena
+        text: "Požadovaná stránka nebyla nalezena. Adresa může být chybná, nebo stránka již neexistuje."
+    410:
+        title: Stránka byla odstraněna
+        text: Požadovaná stránka byla z webu odstraněna. Omlouváme se za potíže.
+ogImageAlt: "frankenette games: kámen, nůžky, papír, piškvorky"

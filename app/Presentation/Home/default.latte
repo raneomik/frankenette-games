@@ -1,0 +1,48 @@
+{block title}{_'home.title'}{/block}
+{block description}{_'home.intro'}{/block}
+
+{block content}
+    <div class="hero">
+        <div class="hero-content text-center">
+            <div class="max-w-xxl">
+                <h1 class="hidden">{_'home.title'}</h1>
+                <p class="m-3">{_'home.intro'}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-center text-center my-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <a n:href=":Game:RockPaperScissors:default" class="btn btn-primary">
+                {_'home.play'}
+            </a>
+            {capture $cross}
+                {include tRoot('_icon/tttMark.svg.latte'), symbol: X, size: 'size-5 shrink-0', color: 'text-error'}
+            {/capture}
+            {capture $round}
+                {include tRoot('_icon/tttMark.svg.latte'), symbol: O, size: 'size-5 shrink-0', color: 'text-error'}
+            {/capture}
+            <a n:href=":Game:TicTacToe:default" class="btn btn-secondary">
+                {_'home.playTicTacToe', [cross => $cross, round => $round]|noescape}
+            </a>
+        </div>
+    </div>
+
+    <p class="text-center text-sm">
+        {capture $engineLink}
+            <a href="//github.com/raneomik/frankenette"
+               target="_blank"
+               class="inline-flex items-center gap-1 text-primary underline hover:no-underline"
+            >
+                frankenette
+                {include tRoot('_icon/github.svg.latte'), class: 'size-4'}
+            </a>
+        {/capture}
+        {_'home.builtOn', [repo => $engineLink]|noescape}
+        <br>
+        <a href="//github.com/raneomik/frankenette-games#adding-a-game"
+           target="_blank"
+           class="link link-primary"
+        >{_'home.addGame'}</a>
+    </p>
+{/block}

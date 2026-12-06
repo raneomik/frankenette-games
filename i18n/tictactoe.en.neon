@@ -1,0 +1,27 @@
+title: Tic-Tac-Toe
+description: "Play tic-tac-toe online, against a friend or the computer."
+inviteDescription: "You're invited to a game of tic-tac-toe: open the link to play."
+lobbyTitle: Tic-Tac-Toe - Lobby
+rules: The rules
+rulesHint: "Three in a row wins. 'X' starts."
+
+cell: "Row %row%, column %col%"
+empty: empty
+yourTurn: Your turn.
+theirTurn: "%player% is thinking…"
+win: You win!
+lose: You lose.
+draw: Draw.
+rematch: Rematch
+spectating: "This game is full: you are watching."
+soloHint: Play against the computer while you wait.
+hasPlayed: has played.
+rematchStarted: started a rematch.
+
+unknownMove: Unknown move.
+outOfBounds: Out of bounds move.
+over: "This game is over: start a rematch."
+taken: This cell is already taken.
+notYourTurn: "It's not your turn."
+spectator: "This game is full: you can only watch."
+noRematch: There is nothing to restart.

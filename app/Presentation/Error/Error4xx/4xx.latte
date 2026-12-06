@@ -1,0 +1,6 @@
+{block error}
+<h1 n:block=title>{_'app.error.4xx.title'}</h1>
+
+<p>{_'app.error.4xx.text'}</p>
+
+<p><small>{_'app.error.code', [code => $httpCode]}</small></p>

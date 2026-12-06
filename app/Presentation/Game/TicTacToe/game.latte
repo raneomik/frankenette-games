@@ -1,0 +1,48 @@
+{block title}{_'tictactoe.title'}{/block}
+{* shown by link previews of the invite link *}
+{block description}{_'tictactoe.inviteDescription'}{/block}
+{* rooms have random addresses: nothing to index *}
+{block seo}<meta name="robots" content="noindex">{/block}
+
+{block content}
+    <h1 class="sr-only">{_'tictactoe.title'}</h1>
+    {* read by app.js: leave! signal sent when the page closes (outside the snippet, so it does not depend on a redraw) *}
+    <div class="mx-auto w-full max-w-lg" data-leave-url="{link leave!, $room, $pageId}">
+        <section class="group card stitched min-w-0 bg-base-200">
+            <div n:snippet="board">
+                {include 'template/_board.latte', state: $board, markUrls: $markUrls, rematchUrl: $rematchUrl}
+            </div>
+            {* outside the snippet: Mercure streams render _board from the receiver's side (no page link);
+               the invite link is the main button while the board says [data-waiting], then a discreet link *}
+            <div class="flex flex-col items-center gap-2 px-6 pb-8">
+                <x-clipboard type="button" data-clipboard-text="{link join $room, locale: null|absoluteUrl}"
+                             data-copied="{_'app.copied'}"
+                        class="clipboard tooltip btn btn-primary hidden group-has-[[data-waiting]]:inline-flex">
+                    {_'game.copyInvite'}
+                </x-clipboard>
+                <x-clipboard type="button" data-clipboard-text="{link join $room, locale: null|absoluteUrl}"
+                             data-copied="{_'app.copied'}"
+                        class="clipboard tooltip link link-hover text-sm opacity-70 group-has-[[data-waiting]]:hidden">
+                    {_'game.copyInvite'}
+                </x-clipboard>
+                {* push-client.js (nette-pwa) hides it while push is off or unsupported *}
+                <button type="button" class="push-switch"
+                        data-pwa-push="player/{$user->id}"
+                        data-pwa-waiting="{_'app.push.waiting'}"
+                        data-pwa-blocked="{_'app.push.blocked'}"
+                        data-pwa-error="{_'app.push.error'}"
+                        data-pwa-on="{_'app.push.notify'}"
+                >
+                    {_'app.push.notify'}
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <div class="mt-6 flex w-full flex-col">
+        <div class="divider"></div>
+        <div class="grid h-20 place-items-center">
+            <a n:href="default" class="link link-hover inline-block py-2">{_'game.backToLobby'}</a>
+        </div>
+    </div>
+{/block}

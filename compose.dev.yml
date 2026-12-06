@@ -1,0 +1,30 @@
+services:
+    app:
+        build:
+            target: dev
+        ports:
+            - ${XDEBUG_PORT:-9003}:9003
+        environment:
+            CADDY_DEBUG: "debug"
+            # the Tracy bar runs an inline script, different on every request; its hot reload panel
+            # (raneomik/nette-mercure) loads frankenphp-hot-reload from jsDelivr
+            CSP_SCRIPT_SRC_EXTRA: "'unsafe-inline' https://cdn.jsdelivr.net"
+            # Xdebug
+            XDEBUG_SESSION: 1
+            XDEBUG_CONFIG: "idekey=docker"
+            XDEBUG_MODE: "debug"
+            PHP_IDE_CONFIG: "serverName=docker"
+            # Server config with hot reloading
+            FRANKENPHP_SITE_CONFIG: |
+                hot_reload app/** assets/** www/** config/** i18n/**
+                worker {
+                    file /srv/www/index.php
+                }
+            MERCURE_EXTRA_DIRECTIVES: |
+                anonymous
+            CADDY_SERVER_LOG_OPTIONS: level DEBUG
+        extra_hosts:
+            # Ensure that host.docker.internal is correctly defined on Linux
+            - host.docker.internal:host-gateway
+        volumes:
+            - ./:/srv

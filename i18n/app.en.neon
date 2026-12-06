@@ -1,0 +1,32 @@
+close: Close
+language: Language
+lightTheme: Light theme
+source: Source on GitHub
+backHome: Back to the home page
+copy: Copy
+copied: copied!
+
+push:
+    notify: 🔔 Notify me when someone joins
+    waiting: ⏳ Checking for permissions...
+    blocked: 🔕 Notifications blocked
+    error: 🔕 Notifications unavailable
+
+error:
+    code: error %code%
+    4xx:
+        title: Oops...
+        text: Your browser sent a request that this server could not understand or process.
+    429:
+        title: Slow down
+        text: "Too many requests in a short time. Wait %count% second, then try again.|Too many requests in a short time. Wait %count% seconds, then try again."
+    403:
+        title: Access Denied
+        text: "You do not have permission to view this page. Please try contact the web site administrator if you believe you should be able to view this page."
+    404:
+        title: Page Not Found
+        text: "The page you requested could not be found. The address may be wrong, or the page no longer exists."
+    410:
+        title: Page removed
+        text: The page you requested has been taken off the site. We apologize for the inconvenience.
+ogImageAlt: "frankenette games: Rock Paper Scissors, Tic-Tac-Toe"

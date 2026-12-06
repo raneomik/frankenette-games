@@ -1,0 +1,58 @@
+{block title}{_'rps.title'}{/block}
+{* shown by link previews of the invite link *}
+{block description}{_'rps.inviteDescription'}{/block}
+{* rooms have random addresses: nothing to index *}
+{block seo}<meta name="robots" content="noindex">{/block}
+
+{block content}
+    <h1 class="sr-only">{_'rps.title'}</h1>
+    {* read by app.js: leave! signal sent when the page closes (outside the snippet, so it does not depend on a redraw) *}
+    <div class="grid gap-6 lg:grid-cols-2" data-leave-url="{link leave!, $room, $pageId}">
+        <section class="card stitched min-w-0 bg-base-200">
+            <div class="card-body items-center gap-4">
+                <h2 class="card-title">{_'game.you'}</h2>
+                {include 'template/_handChoice.latte'}
+            </div>
+        </section>
+
+        {* opponent: read-only; above on mobile, on the right on large screens *}
+        <section class="group card stitched order-first min-w-0 bg-base-200 lg:order-none">
+            <div n:snippet="opponent">
+                {include 'template/_opponent.latte', state: $duelState, availableHands: $availableHands}
+            </div>
+            {* outside the snippet: Mercure streams render _opponent from the other player's side (their user id, no page link);
+               the invite link is the main button while the card says [data-waiting], then a discreet link
+               (a departure can go unnoticed: crashed tab, lost beacon); the push switch stays, to turn it off mid-duel *}
+            <div class="flex flex-col items-center gap-2 px-6 pb-8">
+                <x-clipboard type="button" data-clipboard-text="{link join $room, locale: null|absoluteUrl}"
+                             data-copied="{_'app.copied'}"
+                        class="clipboard tooltip btn btn-primary hidden group-has-[[data-waiting]]:inline-flex">
+                    {_'game.copyInvite'}
+                </x-clipboard>
+                <x-clipboard type="button" data-clipboard-text="{link join $room, locale: null|absoluteUrl}"
+                             data-copied="{_'app.copied'}"
+                        class="clipboard tooltip link link-hover text-sm opacity-70 group-has-[[data-waiting]]:hidden">
+                    {_'game.copyInvite'}
+                </x-clipboard>
+                {* push-client.js (nette-pwa) hides it while push is off or unsupported, asks to install on iOS;
+                   a setting more than an action: same label on and off, the switch (.push-switch, app.css) shows aria-pressed *}
+                <button type="button" class="push-switch"
+                        data-pwa-push="player/{$user->id}"
+                        data-pwa-waiting="{_'app.push.waiting'}"
+                        data-pwa-blocked="{_'app.push.blocked'}"
+                        data-pwa-error="{_'app.push.error'}"
+                        data-pwa-on="{_'app.push.notify'}"
+                >
+                    {_'app.push.notify'}
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <div class="mt-6 flex w-full flex-col">
+        <div class="divider"></div>
+        <div class="grid h-20 place-items-center">
+            <a n:href="default" class="link link-hover inline-block py-2">{_'game.backToLobby'}</a>
+        </div>
+    </div>
+{/block}

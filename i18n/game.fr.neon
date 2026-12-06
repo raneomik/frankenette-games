@@ -1,0 +1,20 @@
+you: Vous
+vs: VS
+computer: Ordinateur
+
+newGame: Commencer une nouvelle partie
+join: Rejoindre un joueur en attente
+cleanAll: Tout nettoyer
+playAgainst: Jouer contre %player%
+
+copyInvite: 📋 Copier le lien d'invitation
+backToLobby: ← Retour au salon
+previous: Précédent
+next: Suivant
+
+waiting: En attente d'un adversaire…
+joined: a rejoint la partie.
+playerJoined: %username% a rejoint ta partie
+notification: "Ton adversaire est là, bonne partie\u202F!"
+left: est parti.
+roomGone: "Cette partie n'existe plus\u202F: lancez-en une nouvelle ou rejoignez un joueur en attente."

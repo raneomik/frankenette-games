@@ -1,0 +1,15 @@
+# tests/Support/TestContainer: a temporary SQLite file shared by the players of a test (A, B)
+database:
+    dsn: %testDsn%
+
+# no Vite build in tests (CI): wwwDir = project root (TestContainer), assets read from the sources
+assets:
+    mapping:
+        default:
+            type: file
+
+# all test clients share 127.0.0.1 and the test files run in parallel: one suite run creates more rooms than the production limit
+rateLimiter:
+    limiters:
+        new-room:
+            limit: 1000

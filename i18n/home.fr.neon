@@ -1,0 +1,6 @@
+title: Mini-jeux
+intro: "Mini-jeux multijoueurs en temps réel : ouvrez une salle, partagez le lien, jouez."
+play: 👊 Jouer à Pierre Papier Ciseaux 🖖
+playTicTacToe: %cross% Jouer au morpion %round%
+builtOn: "Construit sur %repo% : Nette, FrankenPHP et Mercure"
+addGame: Ajoutez votre propre jeu ↗

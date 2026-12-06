@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="{locale()}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    {* blocking on purpose: sets the theme before any paint *}
+    <script n:asset="staticJs:theme"></script>
+
+    <link rel="icon" n:asset?="favicon:app" type="image/x-icon">
+
+    {* PWA (nette-pwa): manifest, theme color, Web Push settings; installing the app is what enables Web Push on iOS *}
+    {pwaHead()}
+
+    <title>{ifset title}{include title|stripHtml} | {/ifset}frankenette games</title>
+
+    {asset? app.js}
+
+    {ifset description}<meta name="description" content="{include description|stripHtml|trim}">{/ifset}
+    {* one URL per language: tells search engines they are translations of the same page *}
+    {block seo}
+        <link rel="canonical" href="{link //this}">
+        <link n:foreach="locales() as $l" rel="alternate" hreflang="{$l}" href="{link //this, locale: $l}">
+        <link rel="alternate" hreflang="x-default" href="{link //this, locale: null}">
+    {/block}
+    {* link previews (chat apps, social networks): a shared or invite link shows a title, a text and an image *}
+    {block og}
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="frankenette games">
+        <meta property="og:title" content="{ifset title}{include title|stripHtml|trim}{else}frankenette games{/ifset}">
+        {ifset description}<meta property="og:description" content="{include description|stripHtml|trim}">{/ifset}
+        <meta property="og:url" content="{link //this}">
+        <meta property="og:locale" content="{ogLangForLocale(locale())}">
+        <meta n:foreach="locales() as $l" n:if="$l !== locale()" property="og:locale:alternate" content="{ogLangForLocale($l)}">
+        <meta property="og:image" content="{asset('img:og')->url}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="{_'app.ogImageAlt'}">
+        <meta name="twitter:card" content="summary_large_image">
+    {/block}
+    {block meta}{/block}
+
+    {* audience measurement, no cookie (Umami): the origin of scriptUrl must be in CSP_ANALYTICS_ORIGIN *}
+    {umamiScript()}
+
+</head>
+
+<body class="flex min-h-dvh flex-col">
+    <div n:snippet="toasts"
+        data-naja-snippet-append
+        class="toast toast-end toast-bottom z-50"
+        aria-live="polite"
+    >
+        {foreach $flashes as $flash}
+            {include '_toast.latte', type: $flash->type, message: $flash->message}
+        {/foreach}
+    </div>
+
+    <main class="flex-1 p-5">
+        {block navbar}
+            <div class="navbar">
+                <div class="navbar-start">
+                    <a n:href=":Home:" class="font-display inline-flex items-center gap-3 text-xl font-extrabold">
+                        {include tRoot('_icon/app.svg.latte'), class: 'size-10'}
+                        {* small screens: the name gives way to a section title in the middle of the navbar *}
+                        <span class="max-sm:[.navbar:has(.navbar-center)_&]:sr-only">frankenette games</span>
+                    </a>
+                </div>
+                {block navbarContent}{/block}
+                <div class="navbar-end gap-2">
+                    {block localeSwitch}
+                        {* <details>: opens and closes without JS *}
+                        <details class="dropdown dropdown-end">
+                            <summary class="btn btn-ghost uppercase" aria-label="{_'app.language'}">{locale()}</summary>
+                            <ul class="menu dropdown-content bg-base-100 rounded-box z-10 mt-2 p-2 shadow-lg">
+                                <li n:foreach="locales() as $l">
+                                    <a n:href="this, locale: $l" lang="{$l}" hreflang="{$l}"
+                                       n:class="uppercase, $l === locale() ? menu-active"
+                                       n:attr="aria-current: $l === locale() ? 'true' : null">{$l}</a>
+                                </li>
+                            </ul>
+                        </details>
+                    {/block}
+                    <x-theme-switch>
+                        <label class="swap swap-rotate text-base-content">
+                            <input type="checkbox" value="light" class="theme-controller" aria-label="{_'app.lightTheme'}"/>
+                            {include tRoot('_icon/moon.svg.latte'), class: 'swap-on h-10 w-10 fill-current'}
+                            {include tRoot('_icon/sun.svg.latte'), class: 'swap-off h-10 w-10 fill-current'}
+                        </label>
+                    </x-theme-switch>
+                </div>
+            </div>
+        {/block}
+
+        {include content}
+        {ifset turboLink}{include turboLink}{/ifset}
+
+    </main>
+
+{*    <script type="module">*}
+{*        const eventSource = new EventSource({mercure('test-topic', options: [addJwt => true])});*}
+
+{*        const containers = document.querySelectorAll('.mercure-container');*}
+{*        eventSource.onmessage = event => {*}
+{*            for (const container of containers) {*}
+{*                container.textContent = event.data;*}
+{*            }*}
+{*        }*}
+{*    </script>*}
+    <footer class="footer footer-horizontal bg-neutral text-neutral-content items-center p-3">
+        {block footer}
+            <nav class="grid-flow-col gap-4 place-self-center justify-self-start">
+                <p>raneomik © {date('Y')}</p>
+            </nav>
+            <nav class="grid-flow-col gap-4 place-self-center justify-self-end">
+                <a href="https://github.com/raneomik/frankenette-games"
+                   target="_blank"
+                   aria-label="{_'app.source'}"
+                >
+                    {include tRoot('_icon/github.svg.latte')}
+                </a>
+            </nav>
+        {/block}
+    </footer>
+</body>
+</html>

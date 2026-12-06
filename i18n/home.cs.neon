@@ -1,0 +1,6 @@
+title: Minihry
+intro: "Minihry pro více hráčů v reálném čase: otevřete místnost, sdílejte odkaz a hrajte."
+play: "👊 Hrát Kámen, nůžky, papír 🖖"
+playTicTacToe: "%cross% Hrát piškvorky %round%"
+builtOn: 'Postaveno na %repo%: Nette, FrankenPHP a Mercure'
+addGame: Přidejte vlastní hru ↗

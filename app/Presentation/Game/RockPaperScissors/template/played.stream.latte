@@ -1,0 +1,18 @@
+{block append}
+    <turbo-stream action="append" target="snippet--toasts" data-sender={$sender}>
+        {* capture = HTML fragment: {$player} stays escaped, and _toast prints it without escaping it again *}
+        <template>{capture $message}
+                <b>{$player}</b> {_'rps.hasPlayed'}{/capture}{include tRoot('_toast.latte'), type: 'info', message: $message}
+        </template>
+    </turbo-stream>
+{/block}
+
+{* updates the opponent card for the other player (absent from the lobby: Turbo ignores the missing target) *}
+{block update}
+    <turbo-stream action="update" target="snippet--opponent" data-sender={$sender}>
+        <template>{include '_opponent.latte',
+            state: $state,
+            availableHands: $availableHands
+            }</template>
+    </turbo-stream>
+{/block}

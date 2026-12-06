@@ -1,0 +1,20 @@
+you: Ty
+vs: VS
+computer: Počítač
+
+newGame: Začít novou hru
+join: Připojit se k čekajícímu hráči
+cleanAll: Vymazat vše
+playAgainst: Hrát proti hráči %player%
+
+copyInvite: 📋 Zkopírovat odkaz s pozvánkou
+backToLobby: ← Zpět do lobby
+previous: Předchozí
+next: Další
+
+waiting: Čekání na soupeře…
+joined: 'se připojil(a).'
+playerJoined: '%username% se připojil(a) do místnosti'
+notification: 'Tvůj soupeř je tu, zahrajte si!'
+left: je pryč.
+roomGone: "Tato hra už neexistuje: začni novou nebo se přidej k čekajícímu hráči."

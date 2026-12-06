@@ -1,0 +1,60 @@
+{parameters App\Model\Game\RockPaperScissors\Value\DuelState $state}
+
+{var $outcome = $state->outcome()}
+{var $won = $outcome === App\Model\Game\Engine\Value\Result::Win}
+{var $lost = $outcome === App\Model\Game\Engine\Value\Result::Lose}
+
+<div class="card-body items-center gap-4" n:attr="data-waiting: (!$state->opponent || $state->solo) ?: null">
+    <h2 class="card-title">
+        {$state->opponent ?? ('game.waiting'|translate)}
+        <span n:if="$state->opponentPlayed" class="badge badge-success">{_'rps.ready'}</span>
+    </h2>
+
+    <div class="flex h-42 items-center justify-center gap-6 text-8xl">
+        {if $state->revealed && $state->mine}
+            <span n:class="$lost ? opacity-30" title="{_'game.you'}: {_"rps.hand.{$state->mine->value}"}">{$state->mine->emoji()}</span>
+            <span class="text-xl font-bold opacity-50">{_'game.vs'}</span>
+            <span n:class="$won ? opacity-30" title="{$state->opponent}: {_"rps.hand.{$state->revealed->value}"}">{$state->revealed->emoji()}</span>
+        {elseif $state->opponent}
+            <span title="{_'rps.hiddenHand'}">{$state->opponentPlayed ? '❕' : '❓'}</span>
+        {else}
+            <span class="loading loading-dots loading-lg"></span>
+        {/if}
+    </div>
+
+    <p n:class="min-h-7, text-lg, font-bold, $won ? text-success : ($lost ? text-error)">
+        {if $state->revealed && $state->mine}
+            {if !$won && !$lost}
+                {_'rps.draw'}
+            {elseif $won}
+                {_'rps.win'}
+                {var $stateKey = "rps.beats.{$state->mine->value}.{$state->revealed->value}"}
+                {_"rps.hand.{$state->mine->value}"|firstUpper} {_"$stateKey.verb"}&nbsp;{_"$stateKey.hand"}.
+                <x-confetti emoji="{$state->mine->emoji()}"></x-confetti>
+            {else}
+                {* told from the winner's side: "Paper covers rock", not "Rock covered by paper" *}
+                {_'rps.lose'}
+                {var $stateKey = "rps.beatenBy.{$state->mine->value}.{$state->revealed->value}"}
+                {_"rps.hand.{$state->mine->value}"|firstUpper} {_"$stateKey.verb"}&nbsp;{_"$stateKey.hand"}.
+            {/if}
+        {elseif $state->opponent}
+            {$state->opponent} {=($state->opponentPlayed ? 'rps.hasPlayed' : 'rps.thinking')|translate}
+        {/if}
+    </p>
+
+    {* 2. nothing else tells that a new round starts just by picking again *}
+    <p n:if="$state->revealed && $state->mine && !$state->solo" class="text-sm opacity-60">{_'rps.nextRound'}</p>
+
+    <p n:if="!$state->opponent || $state->solo" class="text-sm opacity-60">{_'rps.soloHint'}</p>
+
+    <div n:if="$state->opponent && !$state->solo" class="stats bg-base-100">
+        <div class="stat place-items-center px-6 py-2">
+            <div class="stat-title">{_'game.you'}</div>
+            <div class="stat-value text-primary">{$state->myScore}</div>
+        </div>
+        <div class="stat place-items-center px-6 py-2">
+            <div class="stat-title max-w-32">{$state->opponent}</div>
+            <div class="stat-value">{$state->theirScore}</div>
+        </div>
+    </div>
+</div>

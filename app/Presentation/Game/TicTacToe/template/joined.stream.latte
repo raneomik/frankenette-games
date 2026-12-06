@@ -1,0 +1,14 @@
+{block append}
+    <turbo-stream action="append" target="snippet--toasts" data-sender={$sender}>
+        <template>
+            {capture $message}<b>{$player}</b> {_'game.joined'}{/capture}
+            {include tRoot('_toast.latte'), type: 'info', message: $message}
+        </template>
+    </turbo-stream>
+{/block}
+
+{block update}
+    <turbo-stream n:ifset="$markUrls" action="update" target="snippet--board" data-sender={$sender}>
+        <template>{include '_board.latte', state: $state, markUrls: $markUrls, rematchUrl: $rematchUrl}</template>
+    </turbo-stream>
+{/block}

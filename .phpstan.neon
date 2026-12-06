@@ -1,0 +1,14 @@
+includes:
+    - vendor/phpstan/phpstan-nette/extension.neon
+    - vendor/phpstan/phpstan-nette/rules.neon
+
+parameters:
+    level: 8
+
+    paths:
+        - app
+        - tests
+
+    ignoreErrors:
+        - identifier: property.uninitializedReadonly
+        - identifier: property.readOnlyAssignNotInConstructor

@@ -1,0 +1,15 @@
+{block append}
+    <turbo-stream action="append" target="snippet--toasts" data-sender={$sender}>
+        {* capture = HTML fragment: {$player} stays escaped, and _toast prints it without escaping it again *}
+        <template>{capture $message}
+                <b>{$player}</b> {_($rematch ? 'tictactoe.rematchStarted' : 'tictactoe.hasPlayed')}{/capture}{include tRoot('_toast.latte'), type: 'info', message: $message}
+        </template>
+    </turbo-stream>
+{/block}
+
+{* the board from the receiver's side (sent on its own player/<id> topic) *}
+{block update}
+    <turbo-stream action="update" target="snippet--board" data-sender={$sender}>
+        <template>{include '_board.latte', state: $state, markUrls: $markUrls, rematchUrl: $rematchUrl}</template>
+    </turbo-stream>
+{/block}

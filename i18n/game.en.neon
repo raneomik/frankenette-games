@@ -1,0 +1,20 @@
+you: You
+vs: VS
+computer: Computer
+
+newGame: Start a new game
+join: Join a waiting player
+cleanAll: Clean all
+playAgainst: Play against %player%
+
+copyInvite: 📋 Copy invite link
+backToLobby: ← Back to lobby
+previous: Previous
+next: Next
+
+waiting: Waiting for an opponent…
+joined: joined.
+playerJoined: %username% joined your room
+notification: 'Your opponent is here, time to play!'
+left: left.
+roomGone: "This game no longer exists: start a new one or join a waiting player."

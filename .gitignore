@@ -1,0 +1,17 @@
+.env
+
+# Composer
+/vendor
+
+# assets
+/node_modules
+
+# Nette
+/config/local.neon
+/var
+/libs
+/www/assets/
+/assets/.build/
+
+# Tester
+/tests/**/output/

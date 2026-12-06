@@ -1,0 +1,71 @@
+{* rendered by the page and by Mercure (played/joined/left streams): links come as parameters, no presenter here *}
+{parameters App\Model\Game\TicTacToe\Value\TicTacToeView $state, array $markUrls, string $rematchUrl}
+
+{var $computer = ('game.computer'|translate)}
+{* every zone keeps its size whatever the state (texts, buttons that come and go): the board never moves *}
+{var $box = 'grid size-20 sm:size-24 place-items-center rounded-box bg-base-100 '}
+<div class="card-body items-center gap-4" n:attr="data-waiting: $state->waiting ?: null">
+    <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <span class="flex min-w-0 items-center justify-end gap-2">
+            <span class="truncate">{$state->xName ?? $computer}</span>
+            {include tRoot('_icon/tttMark.svg.latte'), symbol: X, size: 'size-5 shrink-0'}
+        </span>
+        <span n:if="!$state->solo && !$state->spectator && !$state->waiting" class="badge badge-neutral">{$state->myScore}&nbsp;–&nbsp;{$state->theirScore}</span>
+        <span n:else class="text-sm opacity-60">{_'game.vs'}</span>
+        <span class="flex min-w-0 items-center gap-2">
+            {include tRoot('_icon/tttMark.svg.latte'), symbol: O, size: 'size-5 shrink-0'}
+            <span class="truncate">{$state->oName ?? $computer}</span>
+        </span>
+    </h2>
+
+    <div class="grid grid-cols-3 gap-2">
+        {foreach $state->cells as $cell => $symbol}
+            {var $label = ('tictactoe.cell'|translate: [row => intdiv($cell, 3) + 1, col => $cell % 3 + 1])}
+            {if $symbol === null && $state->myTurn}
+                {* POST: marking changes state, a link could be followed by a prefetcher *}
+                <form method="post" action="{$markUrls[$cell]}" data-naja-history="off" class="ajax">
+                    <button type="submit"
+                        class="{$box} cursor-pointer transition-colors hover:bg-base-300 focus-visible:outline-2 focus-visible:outline-primary"
+                        aria-label="{$label}"
+                    >
+                    </button>
+                </form>
+            {else}
+                <div n:class="$box, in_array($cell, $state->winningLine, true) ? 'ring-4 ring-success'"
+                     n:attr="data-mark: $symbol"
+                    role="img"
+                    aria-label="{$label}: {$symbol ?? ('tictactoe.empty'|translate)}"
+                >
+                    {if $symbol !== null}
+                        {include tRoot('_icon/tttMark.svg.latte'), symbol: $symbol, size: 'size-3/5'}
+                    {/if}
+                </div>
+            {/if}
+        {/foreach}
+    </div>
+
+    <p class="flex h-14 items-center text-center text-lg font-bold" role="status">
+        {if $state->outcome === App\Model\Game\Engine\Value\Result::Win}
+            <span class="text-success">{_'tictactoe.win'}</span>
+            <x-confetti emoji="🎉"></x-confetti>
+        {elseif $state->outcome === App\Model\Game\Engine\Value\Result::Lose}
+            <span class="text-error">{_'tictactoe.lose'}</span>
+        {elseif $state->outcome === App\Model\Game\Engine\Value\Result::Draw}
+            {_'tictactoe.draw'}
+        {elseif $state->spectator}
+            {_'tictactoe.spectating'}
+        {elseif $state->myTurn}
+            {_'tictactoe.yourTurn'}
+        {elseif !$state->waiting}
+            {_'tictactoe.theirTurn', [player => ($state->mySymbol === 'X' ? $state->oName : $state->xName) ?? $computer]}
+        {/if}
+    </p>
+
+    {* one slot for the rematch button or the solo hint *}
+    <div class="flex h-12 items-center">
+        <form n:if="$state->canRematch" method="post" action="{$rematchUrl}" data-naja-history="off" class="ajax">
+            <button type="submit" class="btn btn-primary">{_'tictactoe.rematch'}</button>
+        </form>
+        <p n:elseif="$state->solo && !$state->spectator" class="text-center text-sm opacity-60">{_'tictactoe.soloHint'}</p>
+    </div>
+</div>

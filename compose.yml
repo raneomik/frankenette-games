@@ -1,0 +1,63 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: .docker/frankenphp/Dockerfile
+            target: prod
+            args:
+                USER_ID: ${USER_ID:-1000}
+                GROUP_ID: ${GROUP_ID:-1000}
+        ports:
+            - ${HTTP_PORT:-88}:80
+            - ${HTTPS_PORT:-448}:443
+        environment:
+            APP_RUNNER: "frankenphp"
+            FRANKENPHP_SITE_CONFIG: |
+                worker {
+                    file ./www/index.php
+                }
+            SERVER_NAME: localhost
+            XDEBUG_MODE: "off"
+            MERCURE_JWT_SECRET: ${MERCURE_JWT_SECRET}
+            VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+            VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+            CADDY_SERVER_LOG_OPTIONS: level ERROR
+        volumes:
+            - ./var/:/srv/var
+        logging:
+            driver: json-file
+            options:
+                max-size: 10m
+                max-file: "3"
+
+    # --- monitor : make monitor (deactivated by default) ---
+    prometheus:
+        image: prom/prometheus:v3.15.1
+        profiles: [monitor]
+#        ports:
+#            - ${PROMETHEUS_PORT:-9090}:9090
+        volumes:
+            - ./.docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+            - prometheus_data:/prometheus
+
+    grafana:
+        image: grafana/grafana:13.3.0
+        profiles: [monitor]
+        ports:
+            - 127.0.0.1:${GRAFANA_PORT:-3000}:3000
+        volumes:
+            - ./.docker/monitoring/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+            - ./.docker/monitoring/grafana/dashboards/:/etc/grafana/provisioning/dashboards/:ro
+            - grafana_data:/var/lib/grafana
+
+    dozzle:
+        image: amir20/dozzle:v11.4.0
+        profiles: [monitor]
+        ports:
+            - 127.0.0.1:${DOZZLE_PORT:-8888}:8080
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+    prometheus_data:
+    grafana_data:

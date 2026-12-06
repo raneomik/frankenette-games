@@ -1,0 +1,19 @@
+.git
+.github
+.idea
+.claude
+.docs
+.env
+node_modules
+vendor
+var
+bin
+
+# rebuilt inside the image (assets stage)
+assets/.build
+www/assets
+
+!libs/nette-mercure
+libs/*/.git
+libs/*/vendor
+libs/*/var

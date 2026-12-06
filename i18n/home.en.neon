@@ -1,0 +1,6 @@
+title: Mini games
+intro: "Real-time multiplayer mini games: open a room, share the link, play."
+play: 👊 Play Rock Paper Scissors 🖖
+playTicTacToe: %cross% Play Tic-Tac-Toe %round%
+builtOn: 'Built on %repo%: Nette, FrankenPHP and Mercure'
+addGame: Add your own game ↗
