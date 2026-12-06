@@ -7,7 +7,6 @@ namespace App\Presentation\Subscribe;
 use App\Model\Service\TopicAccess;
 use Nette;
 use Nette\Application\Attributes\Parameter;
-use Nette\Http\IResponse;
 use Raneomik\NetteMercure\SubscriberInterface;
 
 /**
@@ -42,7 +41,7 @@ final class SubscribePresenter extends Nette\Application\UI\Presenter
             fn (mixed $topic): bool => \is_string($topic) && $this->topicAccess->isAllowed($topic),
         )));
         if ([] === $topics) {
-            $this->error('No topic you may subscribe to.', IResponse::S403_Forbidden);
+            $this->redirect('this');
         }
 
         $this->sendJson(
