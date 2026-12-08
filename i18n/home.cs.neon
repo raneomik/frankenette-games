@@ -4,3 +4,4 @@ play: "👊 Hrát Kámen, nůžky, papír 🖖"
 playTicTacToe: "%cross% Hrát piškvorky %round%"
 builtOn: 'Postaveno na %repo%: Nette, FrankenPHP a Mercure'
 addGame: Přidejte vlastní hru ↗
+playFarkle: "⚀ Hrát 10000 ⚄"

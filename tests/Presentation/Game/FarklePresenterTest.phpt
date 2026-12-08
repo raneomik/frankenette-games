@@ -1,0 +1,89 @@
+<?php
+
+/**
+ * TEST: farkle presenter, players through the test client
+ */
+
+declare(strict_types=1);
+
+use Tester\Assert;
+use Tester\DomQuery;
+use Tests\Support\TestClient;
+use Tests\Support\TestResult;
+
+require __DIR__ . '/../../bootstrap.php';
+
+function player(string $userId, string $username): TestClient
+{
+    return new TestClient($userId, $username, 'Game:Farkle');
+}
+
+/**
+ * room id behind the lobby's "new game" button
+ */
+function newRoom(TestClient $client): string
+{
+    $href = (string) DomQuery::fromHtml($client->request('default')->html())->find('a.btn-primary')[0]['href'];
+    Assert::match('~^/farkle/([A-Za-z0-9-]+)/game$~', $href);
+
+    return explode('/', $href)[2];
+}
+
+/**
+ * @return list<array{topic: string, params: array<string, mixed>, template: string}>
+ */
+function sent(TestResult $result, string $template): array
+{
+    return array_values(array_filter($result->published, static fn (array $sent): bool => basename($sent['template']) === $template));
+}
+
+/**
+ * @param list<string> $keep
+ */
+function move(TestClient $client, string $room, string $signal, array $keep = []): TestResult
+{
+    return $client->request('game', ['room' => $room, 'do' => $signal], 'POST', post: ['keep' => $keep], ajax: true);
+}
+
+test('the game page renders without raw translation keys', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $html = $a->request('game', ['room' => $room])->html();
+    Assert::notContains('farkle.', $html);
+    Assert::contains('Farkle', $html);
+});
+
+test('solo: first roll shows the dice in the board snippet', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+
+    $rolled = move($a, $room, 'roll');
+    Assert::null($rolled->exception);
+    $board = $rolled->snippets()['snippet--board'] ?? '';
+    // 6 dice to pick from, or a farkle: the computer played and it is my turn again with no dice on the table
+    Assert::true(6 === substr_count($board, 'name="keep[]"') || str_contains($board, 'Farkle!'));
+    Assert::notContains('farkle.', $board);
+    Assert::same([], sent($rolled, 'played.stream.latte'));
+});
+
+test('keep is read from the POST body: a forged index is refused with a toast', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+    move($a, $room, 'roll');
+
+    $forged = move($a, $room, 'roll', ['9']);
+    Assert::contains('Invalid dice selection.', html_entity_decode($forged->snippets()['snippet--toasts'] ?? '', ENT_QUOTES));
+});
+
+test('duo: my roll is streamed to the opponent', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+    player('b', 'Bob')->request('game', ['room' => $room]);
+
+    $played = sent(move($a, $room, 'roll'), 'played.stream.latte');
+    Assert::count(1, $played);
+    Assert::same('player/b', $played[0]['topic']);
+});

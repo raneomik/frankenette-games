@@ -4,3 +4,4 @@ play: 👊 Jouer à Pierre Papier Ciseaux 🖖
 playTicTacToe: %cross% Jouer au morpion %round%
 builtOn: "Construit sur %repo% : Nette, FrankenPHP et Mercure"
 addGame: Ajoutez votre propre jeu ↗
+playFarkle: "⚀ Jouer au 10000 ⚄"

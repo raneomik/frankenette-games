@@ -1,0 +1,65 @@
+{* rendered by the page and by Mercure (played/joined/left streams): links come as parameters, no presenter here *}
+{parameters App\Model\Game\Farkle\Value\FarkleView $state, string $rollUrl, string $bankUrl, string $rematchUrl}
+
+{var $computer = ('game.computer'|translate)}
+{* every zone keeps its size whatever the state: the table never moves *}
+{var $die = 'grid size-12 sm:size-14 place-items-center rounded-box bg-base-100 text-4xl sm:text-5xl leading-none '}
+<div class="card-body items-center gap-4" n:attr="data-waiting: $state->waiting ?: null">
+    <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <span class="truncate text-right">{$state->myName}</span>
+        <span class="badge badge-neutral">{$state->myScore}&nbsp;–&nbsp;{$state->theirScore}</span>
+        <span class="truncate">{$state->theirName ?? $computer}</span>
+    </h2>
+
+    <p class="flex h-8 items-center gap-2 text-sm">
+        {if $state->lastFarkle !== null}
+            <span class="badge badge-warning">{_'farkle.farkled', [player => $state->lastFarkle ?: $computer]}</span>
+        {else}
+            {_'farkle.turnPoints', [points => $state->turnPoints]}
+        {/if}
+    </p>
+
+    {* POST: a roll changes state, a link could be followed by a prefetcher; the two buttons share the dice checkboxes *}
+    <form method="post" action="{$rollUrl}" data-naja-history="off" class="ajax flex flex-col items-center gap-4">
+        <div class="flex h-14 sm:h-16 flex-wrap justify-center gap-2">
+            {foreach $state->dice as $index => $face}
+                {var $label = ('farkle.die'|translate: [number => $index + 1, face => $face])}
+                {if $state->myTurn}
+                    <label class="{$die} cursor-pointer transition-colors hover:bg-base-300 has-checked:bg-primary has-checked:text-primary-content has-focus-visible:outline-2 has-focus-visible:outline-primary">
+                        <input type="checkbox" name="keep[]" value="{$index}" class="sr-only" aria-label="{$label}">
+                        <span aria-hidden="true">{=mb_chr(0x267F + $face)}</span>
+                    </label>
+                {else}
+                    <span class="{$die}" role="img" aria-label="{$label}">{=mb_chr(0x267F + $face)}</span>
+                {/if}
+            {/foreach}
+        </div>
+        <div n:if="$state->canRoll" class="flex h-12 items-center gap-3">
+            <button type="submit" class="btn btn-primary" data-roll>{_'farkle.roll', [count => $state->diceLeft]}</button>
+            <button n:if="$state->canBank" type="submit" formaction="{$bankUrl}" class="btn btn-secondary">{_'farkle.bank'}</button>
+        </div>
+    </form>
+
+    <p class="flex h-10 items-center text-center text-lg font-bold" role="status">
+        {if $state->outcome === App\Model\Game\Engine\Value\Result::Win}
+            <span class="text-success">{_'farkle.win'}</span>
+            <x-confetti emoji="🎲"></x-confetti>
+        {elseif $state->outcome === App\Model\Game\Engine\Value\Result::Lose}
+            <span class="text-error">{_'farkle.lose'}</span>
+        {elseif $state->spectator}
+            {_'farkle.spectating'}
+        {elseif $state->myTurn}
+            {_'farkle.yourTurn'}
+        {elseif !$state->waiting}
+            {_'farkle.theirTurn', [player => $state->theirName ?? $computer]}
+        {/if}
+    </p>
+
+    {* one slot for the rematch button or the solo hint *}
+    <div class="flex h-12 items-center">
+        <form n:if="$state->canRematch" method="post" action="{$rematchUrl}" data-naja-history="off" class="ajax">
+            <button type="submit" class="btn btn-primary">{_'farkle.rematch'}</button>
+        </form>
+        <p n:elseif="$state->solo && !$state->spectator" class="text-center text-sm opacity-60">{_'farkle.soloHint'}</p>
+    </div>
+</div>

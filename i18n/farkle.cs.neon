@@ -1,3 +1,24 @@
+title: "10000"
+description: "Hraj 10000 online, s kamarádem nebo proti počítači."
+inviteDescription: "Jsi pozván ke hře 10000: otevři odkaz a hraj."
+lobbyTitle: 10000 - Lobby
+rules: Pravidla
+rulesHint: "Hoď 6 kostkami, odlož bodující, házej dál nebo si body zapiš. 1 = 100, 5 = 50, trojice = hodnota × 100 (tři jedničky = 1000), 1-2-3-4-5-6 = 1500. Žádná bodující kostka: body z tahu propadají. Ke vstupu do hry 500 bodů v jednom tahu, k výhře přesně 10000."
+die: "Kostka %number%: %face%"
+turnPoints: "Body v tahu: %points%"
+roll: "Hodit %count% kostkami"
+bank: Zapsat
+farkled: "Smůla! %player% přichází o tah."
+yourTurn: "Jsi na tahu: označ kostky k odložení."
+theirTurn: "%player% hází…"
+win: Vyhrál jsi!
+lose: Prohrál jsi.
+rematch: Odveta
+spectating: "Hra je plná: díváš se."
+soloHint: "Než někdo přijde, hraj proti počítači."
+hasPlayed: táhl.
+rematchStarted: spustil odvetu.
+
 unknownMove: Neznámý tah.
 invalidKeep: Neplatný výběr kostek.
 keepNotScoring: Každá odložená kostka musí bodovat.

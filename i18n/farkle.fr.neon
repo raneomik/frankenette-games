@@ -1,3 +1,24 @@
+title: Le 10000
+description: "Joue au 10000 en ligne, contre un ami ou contre l'ordinateur."
+inviteDescription: "Tu es invité à une partie de 10000 : ouvre le lien pour jouer."
+lobbyTitle: Le 10000 - Salon
+rules: Les règles
+rulesHint: "Lance 6 dés, mets de côté ceux qui marquent, relance ou marque. 1 = 100, 5 = 50, brelan = valeur × 100 (brelan de 1 = 1000), 1-2-3-4-5-6 = 1500. Aucun dé qui marque : les points du tour sont perdus. 500 points dans un tour pour ouvrir ton score, 10000 pile pour gagner."
+die: "Dé %number% : %face%"
+turnPoints: "Points du tour : %points%"
+roll: "Relancer %count% dés"
+bank: Marquer
+farkled: "Raté ! %player% perd son tour."
+yourTurn: "À toi : coche les dés à mettre de côté."
+theirTurn: "%player% lance les dés…"
+win: Tu as gagné !
+lose: Tu as perdu.
+rematch: Revanche
+spectating: "Cette partie est complète : tu regardes."
+soloHint: Joue contre l'ordinateur en attendant.
+hasPlayed: a joué.
+rematchStarted: a lancé une revanche.
+
 unknownMove: Coup inconnu.
 invalidKeep: Sélection de dés invalide.
 keepNotScoring: Chaque dé mis de côté doit marquer des points.
