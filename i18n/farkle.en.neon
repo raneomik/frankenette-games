@@ -10,6 +10,7 @@ roll: Roll
 bank: Bank
 computerTurn: "The computer's turn"
 computerBanked: "The computer banks %points%."
+youArefarkled: "Farkle! You lose the turn."
 farkled: "Farkle! %player% loses the turn."
 yourTurn: "Your turn: tick the dice to set aside."
 theirTurn: "%player% is rolling…"

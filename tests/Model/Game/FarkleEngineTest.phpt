@@ -369,3 +369,18 @@ test('solo: the view replays the computer turn, roll by roll, with the dice it k
     Assert::same([['dice' => [2, 3, 4, 6, 6, 2], 'kept' => []]], $alice->computerRolls);
     Assert::null($alice->computerBanked);
 });
+
+test('keepPoints: the points of every selection of the dice on the table, by bit mask (bit i = die i)', function (): void {
+    $engine = engine();
+    $alice = $engine->view(folded($engine, [rolled('a', [], [1, 5, 3, 3, 3, 6])]), 'a');
+
+    Assert::count(64, $alice->keepPoints);
+    Assert::same(0, $alice->keepPoints[0]);
+    Assert::same(100, $alice->keepPoints[0b000001]);
+    Assert::same(150, $alice->keepPoints[0b000011]);
+    Assert::null($alice->keepPoints[0b000100]); // a lone 3
+    Assert::same(300, $alice->keepPoints[0b011100]);
+    Assert::same(450, $alice->keepPoints[0b011111]);
+    Assert::null($alice->keepPoints[0b111111]); // the 6 does not score
+    Assert::same([], $engine->view(folded($engine, [rolled('a', [], [1, 5, 3, 3, 3, 6])]), 'b')->keepPoints); // not my turn
+});

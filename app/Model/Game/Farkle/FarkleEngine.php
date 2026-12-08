@@ -129,6 +129,24 @@ final readonly class FarkleEngine implements GameEngine
             waiting: [] === array_diff($state->humans(), [$viewerId]),
             computerRolls: $state->computerRolls,
             computerBanked: $state->computerBanked,
+            keepPoints: $myTurn ? $this->keepPoints($state->dice) : [],
+        );
+    }
+
+    /**
+     * the board's live turn counter looks the ticked dice up here: the rules stay on the server
+     * @param list<int> $dice at most 6: 64 selections
+     * @return list<int|null>
+     */
+    private function keepPoints(array $dice): array
+    {
+        if ([] === $dice) {
+            return [];
+        }
+
+        return array_map(
+            static fn (int $mask): ?int => FarkleScore::points(array_values(array_filter($dice, static fn (int $index): bool => 0 !== ($mask & (1 << $index)), ARRAY_FILTER_USE_KEY))),
+            range(0, (1 << \count($dice)) - 1),
         );
     }
 

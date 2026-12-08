@@ -10,6 +10,7 @@ roll: Hodit
 bank: Zapsat
 computerTurn: Tah počítače
 computerBanked: "Počítač si zapisuje %points%."
+youArefarkled: "Smůla! Přicházíš o tah."
 farkled: "Smůla! %player% přichází o tah."
 yourTurn: "Jsi na tahu: označ kostky k odložení."
 theirTurn: "%player% hází…"
