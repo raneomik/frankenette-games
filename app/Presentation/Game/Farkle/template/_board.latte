@@ -11,8 +11,8 @@
         <span class="truncate">{$state->theirName ?? $computer}</span>
     </h2>
 
-    {* live turn total as dice are ticked (xfarkle-keep.ts); display: contents, the layout is the card's *}
-    <x-farkle-keep class="contents" data-points="{json_encode($state->keepPoints)}" data-turn="{$state->turnPoints}"
+    {* live turn total as dice are ticked (xfarkle-keep.ts); display: contents, the layout is the card's; Latte JSON-encodes arrays in data- attributes *}
+    <x-farkle-keep class="contents" data-points="{$state->keepPoints}" data-turn="{$state->turnPoints}"
                     data-min-bank="{$state->myScore === 0 ? App\Model\Game\Farkle\FarkleEngine::OpeningPoints : 0}">
     <p class="flex h-8 items-center gap-2 text-sm">
         {if $state->lastFarkle !== null}
