@@ -234,10 +234,12 @@ test('keeping a die that does not score is refused', function (): void {
     [$gamePlay, $store] = room(Duo);
     $store->append('r1', new Event('rolled', 'a', ['kept' => [], 'dice' => [3, 1, 3, 3, 3, 6], 'seats' => ['a', 'b']]));
 
-    refused(fn () => $gamePlay->play($engine, 'r1', 'a', roll([0])), 'farkle.keepNotScoring');
-    refused(fn () => $gamePlay->play($engine, 'r1', 'a', roll([0, 2, 3, 4])), 'farkle.keepNotScoring');
-    $gamePlay->play($engine, 'r1', 'a', roll([0, 1, 2, 3]));
-    Assert::count(2, $store->load('r1'));
+    refused(fn () => $gamePlay->play($engine, 'r1', 'a', roll([0])), 'farkle.keepNotScoring'); // a lone 3
+    refused(fn () => $gamePlay->play($engine, 'r1', 'a', roll([0, 2, 3, 4, 5])), 'farkle.keepNotScoring'); // four 3s score, the 6 does not
+    Assert::count(1, $store->load('r1'));
+
+    $gamePlay->play($engine, 'r1', 'a', roll([0, 2, 3, 4]));
+    Assert::same(600, $engine->view($gamePlay->state($engine, 'r1'), 'a')->turnPoints); // four 3s: 300 doubled
 });
 
 test('dice on the table need a keep; the first roll takes none; no bank before rolling', function (): void {

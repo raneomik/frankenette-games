@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Model\Game\Farkle;
 
 /**
- * the scoring rules: 1 = 100, 5 = 50, three of a kind = face × 100 (three 1s = 1000), straight 1-6 = 1500
+ * the scoring rules: 1 = 100, 5 = 50, three of a kind = face × 100 (three 1s = 1000), doubled by each die past three
+ * (four 4s = 800, five = 1600, six = 3200), straight 1-6 = 1500
  */
 final class FarkleScore
 {
@@ -32,8 +33,9 @@ final class FarkleScore
 
         $indices = [];
         foreach (self::byFace($dice) as $face => $at) {
-            $triples = intdiv(\count($at), 3) * 3;
-            $indices = [...$indices, ...(\in_array($face, [1, 5], strict: true) ? $at : \array_slice($at, 0, $triples))];
+            if (3 <= \count($at) || \in_array($face, [1, 5], strict: true)) {
+                $indices = [...$indices, ...$at];
+            }
         }
         sort($indices);
 
@@ -60,8 +62,9 @@ final class FarkleScore
         $points = 0;
         foreach (self::byFace($dice) as $face => $at) {
             $count = \count($at);
-            $points += intdiv($count, 3) * (1 === $face ? 1000 : $face * 100)
-                + ($count % 3) * match ($face) {
+            $points += 3 <= $count
+                ? (1 === $face ? 1000 : $face * 100) * 2 ** ($count - 3)
+                : $count * match ($face) {
                     1 => 100,
                     5 => 50,
                     default => 0,
