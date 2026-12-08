@@ -19,8 +19,30 @@
         {/if}
     </p>
 
+    {* the computer's turn, roll by roll: each step appears after the previous one, the player's controls last *}
+    {var $steps = count($state->computerRolls)}
+    {var $pace = $steps === 0 ? 0 : min(0.7, 3 / $steps)} {* seconds between two steps, 3 s at most for the whole turn *}
+    {var $after = $steps > 0 ? 'animation-delay: ' . round(($steps + 1) * $pace, 2) . 's' : null}
+    <ol n:if="$steps > 0" class="flex flex-col items-center gap-1 text-sm" aria-label="{_'farkle.computerTurn'}">
+        <li n:foreach="$state->computerRolls as $i => $roll" class="reveal flex gap-1" n:attr="style: 'animation-delay: ' . round($i * $pace, 2) . 's'">
+            {foreach $roll['dice'] as $index => $face}
+                <span n:class="'grid size-7 place-items-center rounded-field', in_array($index, $roll['kept'], true) ? 'bg-primary text-primary-content' : 'bg-base-100 opacity-60'"
+                      role="img" aria-label="{_'farkle.die', [number => $index + 1, face => $face]}">
+                    {include tRoot('_icon/die.svg.latte'), face: $face, size: 'size-5', color: 'text-current'}
+                </span>
+            {/foreach}
+        </li>
+        <li class="reveal font-semibold" n:attr="style: 'animation-delay: ' . round($steps * $pace, 2) . 's'">
+            {if $state->computerBanked !== null}
+                {_'farkle.computerBanked', [points => $state->computerBanked]}
+            {else}
+                {_'farkle.farkled', [player => $computer]}
+            {/if}
+        </li>
+    </ol>
+
     {* POST: a roll changes state, a link could be followed by a prefetcher; the two buttons share the dice checkboxes *}
-    <form method="post" action="{$rollUrl}" data-naja-history="off" class="ajax flex flex-col items-center gap-4">
+    <form method="post" action="{$rollUrl}" data-naja-history="off" n:class="ajax, 'flex flex-col items-center gap-4', $after ? reveal" n:attr="style: $after">
         <div class="flex h-14 sm:h-16 flex-wrap justify-center gap-2">
             {foreach $state->dice as $index => $face}
                 {var $label = ('farkle.die'|translate: [number => $index + 1, face => $face])}
@@ -34,13 +56,14 @@
                 {/if}
             {/foreach}
         </div>
+        {* Enter submits the first button: Bank when offered, the safe choice *}
         <div n:if="$state->canRoll" class="flex h-12 items-center gap-3">
-            <button type="submit" class="btn btn-primary" data-roll>{_'farkle.roll'}</button>
-            <button n:if="$state->canBank" type="submit" formaction="{$bankUrl}" class="btn btn-secondary">{_'farkle.bank'}</button>
+            <button n:if="$state->canBank" type="submit" formaction="{$bankUrl}" class="btn btn-primary">{_'farkle.bank'}</button>
+            <button type="submit" n:class="btn, $state->canBank ? 'btn-ghost btn-sm' : btn-primary" data-roll>{_'farkle.roll'}</button>
         </div>
     </form>
 
-    <p class="flex h-10 items-center text-center text-lg font-bold" role="status">
+    <p n:class="'flex h-10 items-center text-center text-lg font-bold', $after ? reveal" n:attr="style: $after" role="status">
         {if $state->outcome === App\Model\Game\Engine\Value\Result::Win}
             <span class="text-success">{_'farkle.win'}</span>
             <x-confetti emoji="🎲"></x-confetti>

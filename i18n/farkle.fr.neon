@@ -8,6 +8,8 @@ die: "Dé %number% : %face%"
 turnPoints: "Points du tour : %points%"
 roll: Relancer
 bank: Marquer
+computerTurn: "Le tour de l'ordinateur"
+computerBanked: "L'ordinateur marque %points%."
 farkled: "Raté ! %player% perd son tour."
 yourTurn: "À toi : coche les dés à mettre de côté."
 theirTurn: "%player% lance les dés…"

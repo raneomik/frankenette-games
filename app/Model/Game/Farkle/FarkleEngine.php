@@ -84,15 +84,14 @@ final readonly class FarkleEngine implements GameEngine
 
     public function apply(State $state, Event $event): State
     {
-        $kept = array_map(intval(...), (array) ($event->payload['kept'] ?? []));
+        $kept = array_values(array_map(intval(...), (array) ($event->payload['kept'] ?? [])));
+        $dice = array_values(array_map(intval(...), (array) ($event->payload['dice'] ?? [])));
 
         return match ($event->type) {
-            'rolled' => $state->withRoll(
-                array_values($kept),
-                array_values(array_map(intval(...), (array) $event->payload['dice'])),
-                $this->eventSeats($state, $event),
-            ),
-            'banked' => $state->withBank(array_values($kept)),
+            'rolled' => $state->withRoll($kept, $dice, $this->eventSeats($state, $event))
+                ->withComputerStep($state, (string) $event->playerId, $kept, $dice),
+            'banked' => $state->withBank($kept)
+                ->withComputerStep($state, (string) $event->playerId, $kept, dice: null),
             'matchStarted' => $state->newMatch($event->matchNumber, isset($event->payload['seats']) ? $this->eventSeats($state, $event) : null),
             default => $state,
         };
@@ -128,6 +127,8 @@ final readonly class FarkleEngine implements GameEngine
             solo: self::Computer === $opponent,
             spectator: ! $seated,
             waiting: [] === array_diff($state->humans(), [$viewerId]),
+            computerRolls: $state->computerRolls,
+            computerBanked: $state->computerBanked,
         );
     }
 

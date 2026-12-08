@@ -89,3 +89,20 @@ test('duo: my roll is streamed to the opponent', function (): void {
     Assert::count(1, $played);
     Assert::same('player/b', $played[0]['topic']);
 });
+
+test('bank is the main button once dice are on the table, roll stays discreet', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+    for ($i = 0; $i < 20; $i++) {
+        $board = move($a, $room, 'roll')->snippets()['snippet--board'] ?? '';
+        if (str_contains($board, 'name="keep[]"')) {
+            break;
+        }
+    }
+
+    $dom = DomQuery::fromHtml($board);
+    Assert::contains('btn-primary', (string) $dom->find('button[formaction]')[0]['class']);
+    Assert::notContains('btn-primary', (string) $dom->find('button[data-roll]')[0]['class']);
+});
+

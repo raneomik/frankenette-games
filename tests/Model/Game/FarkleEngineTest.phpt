@@ -344,3 +344,28 @@ test('solo: my farkle stays shown after the computer played its turn', function 
     $state = $engine->apply($state, new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
     Assert::null($engine->view($state, 'a')->lastFarkle); // my next roll clears it
 });
+
+test('solo: the view replays the computer turn, roll by roll, with the dice it kept and what it banked', function (): void {
+    $engine = engine();
+    $state = folded($engine, [
+        ['a', 'rolled', ['kept' => [], 'dice' => [2, 3, 4, 6, 6, 2], 'seats' => ['a', FarkleEngine::Computer]]],
+        rolled(FarkleEngine::Computer, [], [1, 1, 1, 2, 3, 4]),
+        rolled(FarkleEngine::Computer, [0, 1, 2], [5, 2, 3]),
+        banked(FarkleEngine::Computer, [0]),
+    ]);
+
+    $alice = $engine->view($state, 'a');
+    Assert::same([['dice' => [1, 1, 1, 2, 3, 4], 'kept' => [0, 1, 2]], ['dice' => [5, 2, 3], 'kept' => [0]]], $alice->computerRolls);
+    Assert::same(1050, $alice->computerBanked);
+
+    $state = $engine->apply($state, new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
+    Assert::same([], $engine->view($state, 'a')->computerRolls); // my next roll clears it
+
+    $farkled = folded($engine, [
+        ['a', 'rolled', ['kept' => [], 'dice' => [2, 3, 4, 6, 6, 2], 'seats' => ['a', FarkleEngine::Computer]]],
+        rolled(FarkleEngine::Computer, [], [2, 3, 4, 6, 6, 2]),
+    ]);
+    $alice = $engine->view($farkled, 'a');
+    Assert::same([['dice' => [2, 3, 4, 6, 6, 2], 'kept' => []]], $alice->computerRolls);
+    Assert::null($alice->computerBanked);
+});

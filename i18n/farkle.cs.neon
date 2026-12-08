@@ -8,6 +8,8 @@ die: "Kostka %number%: %face%"
 turnPoints: "Body v tahu: %points%"
 roll: Hodit
 bank: Zapsat
+computerTurn: Tah počítače
+computerBanked: "Počítač si zapisuje %points%."
 farkled: "Smůla! %player% přichází o tah."
 yourTurn: "Jsi na tahu: označ kostky k odložení."
 theirTurn: "%player% hází…"

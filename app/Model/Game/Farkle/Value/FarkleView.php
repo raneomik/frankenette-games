@@ -13,6 +13,7 @@ final readonly class FarkleView
 {
     /**
      * @param list<int> $dice on the table
+     * @param list<array{dice: list<int>, kept: list<int>}> $computerRolls the computer's last turn, roll by roll
      */
     public function __construct(
         public array $dice = [],
@@ -31,6 +32,8 @@ final readonly class FarkleView
         public bool $solo = false,
         public bool $spectator = false,
         public bool $waiting = false,
+        public array $computerRolls = [],
+        public ?int $computerBanked = null, // null: the computer lost its turn
     ) {
     }
 }
