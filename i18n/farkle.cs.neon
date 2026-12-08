@@ -13,6 +13,7 @@ computerTurn: Tah počítače
 computerBanked: "Počítač si zapisuje %points%."
 youArefarkled: "Smůla! Přicházíš o tah."
 farkled: "Smůla! %player% přichází o tah."
+myFarkle: "Smůla! Přicházíš o tah."
 yourTurn: "Jsi na tahu: označ kostky k odložení."
 theirTurn: "%player% hází…"
 win: Vyhrál jsi!

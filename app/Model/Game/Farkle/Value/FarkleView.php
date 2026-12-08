@@ -28,6 +28,7 @@ final readonly class FarkleView
         public ?string $myName = null,
         public ?string $theirName = null, // null: the computer (or nobody yet)
         public ?string $lastFarkle = null, // username, '' for the computer
+        public bool $myFarkle = false, // the last farkle is the viewer's own: "you lose your turn"
         public ?Result $outcome = null,
         public bool $canRematch = false,
         public bool $solo = false,

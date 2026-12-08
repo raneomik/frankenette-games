@@ -1,6 +1,5 @@
 {* rendered by the page and by Mercure (played/joined/left streams): links come as parameters, no presenter here *}
 {parameters App\Model\Game\Farkle\Value\FarkleView $state, string $rollUrl, string $bankUrl, string $rematchUrl}
-{dump}
 
 {var $computer = ('game.computer'|translate)}
 {* every zone keeps its size whatever the state: the table never moves *}
@@ -17,7 +16,9 @@
                     data-min-bank="{$state->myScore === 0 ? App\Model\Game\Farkle\FarkleEngine::OpeningPoints : 0}">
     <p class="flex h-8 items-center gap-2 text-sm">
         {if $state->lastFarkle !== null}
-            <span class="badge badge-warning">{_'farkle.farkled', [player => $state->lastFarkle ?: $computer]}</span>
+            <span class="badge badge-warning">
+                {if $state->myFarkle}{_'farkle.myFarkle'}{else}{_'farkle.farkled', [player => $state->lastFarkle ?: $computer]}{/if}
+            </span>
         {else}
             <span data-counter>{_'farkle.turnPoints', [points => '<b data-total>' . $state->turnPoints . '</b>']|noescape}</span>
             <span data-invalid hidden class="text-warning">{_'farkle.keepNotScoring'}</span>

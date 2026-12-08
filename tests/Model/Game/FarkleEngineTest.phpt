@@ -143,7 +143,10 @@ test('a roll with no scoring die loses the turn', function (): void {
     Assert::false($alice->myTurn);
     Assert::same(0, $alice->turnPoints);
     Assert::same('Alice', $alice->lastFarkle);
-    Assert::true($engine->view($state, 'b')->myTurn);
+    Assert::true($alice->myFarkle);
+    $bob = $engine->view($state, 'b');
+    Assert::true($bob->myTurn);
+    Assert::false($bob->myFarkle); // Bob reads "Alice loses the turn", Alice reads "you lose your turn"
 });
 
 test('a bank adds the turn to the score and passes the turn', function (): void {

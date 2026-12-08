@@ -122,6 +122,7 @@ final readonly class FarkleEngine implements GameEngine
             myName: $state->username($me),
             theirName: null === $opponent ? null : $state->username($opponent),
             lastFarkle: null === $state->lastFarkle ? null : ($state->username($state->lastFarkle) ?? ''),
+            myFarkle: null !== $state->lastFarkle && $state->lastFarkle === $viewerId,
             outcome: $state->isOver() && $seated ? ($state->winner === $viewerId ? Result::Win : Result::Lose) : null,
             canRematch: $state->isOver() && $seated,
             solo: self::Computer === $opponent,
