@@ -100,6 +100,8 @@ final readonly class Bootstrap implements ApplicationBootstrap
                 'vapidPrivateKey' => (string) getenv('VAPID_PRIVATE_KEY'),
                 // IndexNow (Bing, Seznam, Yandex...): served as /<key>.txt, empty = off
                 'indexNowKey' => (string) getenv('INDEXNOW_KEY'),
+                // installed PWA (its manifest id) opening these pages in its window (scope_extensions), empty = off
+                'hostWebApp' => (string) getenv('HOST_WEB_APP'),
                 // Umami (audience measurement without cookies): both empty = no tracker, e.g. in dev
                 'umamiScriptUrl' => (string) getenv('UMAMI_SCRIPT_URL'),
                 'umamiWebsiteId' => (string) getenv('UMAMI_WEBSITE_ID'),
