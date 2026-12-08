@@ -61,8 +61,9 @@ test('solo: first roll shows the dice in the board snippet', function (): void {
     $rolled = move($a, $room, 'roll');
     Assert::null($rolled->exception);
     $board = $rolled->snippets()['snippet--board'] ?? '';
-    // 6 dice to pick from, or a farkle: the computer played and it is my turn again with no dice on the table
-    Assert::true(6 === substr_count($board, 'name="keep[]"') || str_contains($board, 'Farkle!'));
+    // 6 dice to pick from, or I farkled: the computer played its turn and it is my turn again, no dice on the table
+    Assert::contains(substr_count($board, 'name="keep[]"'), [0, 6]);
+    Assert::contains('data-roll', $board);
     Assert::notContains('farkle.', $board);
     Assert::same([], sent($rolled, 'played.stream.latte'));
 });
