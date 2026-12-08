@@ -1,0 +1,39 @@
+<?php
+
+/**
+ * TEST: farkle scoring rules
+ */
+
+declare(strict_types=1);
+
+use App\Model\Game\Farkle\FarkleScore;
+use Tester\Assert;
+
+require __DIR__ . '/../../bootstrap.php';
+
+test('points: every die must score', function (): void {
+    Assert::same(100, FarkleScore::points([1]));
+    Assert::same(50, FarkleScore::points([5]));
+    Assert::same(1000, FarkleScore::points([1, 1, 1]));
+    Assert::same(1100, FarkleScore::points([1, 1, 1, 1]));
+    Assert::same(300, FarkleScore::points([3, 3, 3]));
+    Assert::same(400, FarkleScore::points([2, 2, 2, 2, 2, 2])); // two triples
+    Assert::same(1500, FarkleScore::points([4, 2, 6, 1, 3, 5]));
+    Assert::same(450, FarkleScore::points([4, 4, 4, 5]));
+    Assert::same(0, FarkleScore::points([]));
+    Assert::null(FarkleScore::points([3]));
+    Assert::null(FarkleScore::points([3, 3, 3, 3]));
+    Assert::null(FarkleScore::points([1, 2]));
+});
+
+test('scoringIndices: the dice worth keeping', function (): void {
+    Assert::same([0, 1, 2, 3, 4, 5], FarkleScore::scoringIndices([6, 5, 4, 3, 2, 1]));
+    Assert::same([0, 2, 3, 4], FarkleScore::scoringIndices([1, 6, 3, 3, 3, 2]));
+    Assert::same([0, 1, 2, 4], FarkleScore::scoringIndices([3, 3, 3, 3, 5]));
+});
+
+test('scores: at least one die scores', function (): void {
+    Assert::false(FarkleScore::scores([2, 3, 4, 6, 6, 2]));
+    Assert::true(FarkleScore::scores([2, 2, 2]));
+    Assert::true(FarkleScore::scores([2, 5]));
+});
