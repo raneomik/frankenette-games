@@ -3,7 +3,19 @@ description: "Hraj 10000 online, s kamarádem nebo proti počítači."
 inviteDescription: "Jsi pozván ke hře 10000: otevři odkaz a hraj."
 lobbyTitle: 10000 - Lobby
 rules: Pravidla
-rulesHint: "Hoď 6 kostkami, odlož bodující, házej dál nebo si body zapiš. 1 = 100, 5 = 50, trojice = hodnota × 100 (tři jedničky = 1000), každá další stejná kostka ji zdvojnásobí, 1-2-3-4-5-6 = 1500. Žádná bodující kostka: body z tahu propadají. Ke vstupu do hry 500 bodů v jednom tahu, k výhře přesně 10000."
+rulesHint: '''
+    Hoď 6 kostkami, odlož bodující a pak házej dál, nebo si body zapiš.
+
+    1 = 100
+    5 = 50
+    Trojice = hodnota × 100 (tři jedničky = 1000)
+    Každá další stejná kostka trojici zdvojnásobí
+    Postupka 1-2-3-4-5-6 = 1500
+
+    Žádná bodující kostka: body z tahu propadají.
+    Ke vstupu do hry potřebuješ 500 bodů v jednom tahu.
+    K výhře přesně 10000.
+'''
 die: "Kostka %number%: %face%"
 turnPoints: "Body v tahu: %points%"
 openingNeeded: "ke vstupu do hry je třeba %points%"

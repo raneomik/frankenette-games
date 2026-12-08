@@ -3,7 +3,19 @@ description: "Play Farkle (10000) online, against a friend or the computer."
 inviteDescription: "You're invited to a game of Farkle: open the link to play."
 lobbyTitle: Farkle - Lobby
 rules: The rules
-rulesHint: "Roll 6 dice, set scoring dice aside, roll again or bank. 1 = 100, 5 = 50, three of a kind = face × 100 (three 1s = 1000), doubled by each extra die, 1-2-3-4-5-6 = 1500. No scoring die: the turn's points are lost. 500 points in one turn to open your score, exactly 10000 to win."
+rulesHint: '''
+    Roll 6 dice, set the scoring dice aside, then roll again or bank.
+
+    1 = 100
+    5 = 50
+    Three of a kind = face × 100 (three 1s = 1000)
+    Each extra matching die doubles it
+    Straight 1-2-3-4-5-6 = 1500
+
+    No scoring die: the turn's points are lost.
+    You need 500 points in one turn to open your score.
+    Exactly 10000 to win.
+'''
 die: "Die %number%: %face%"
 turnPoints: "Turn points: %points%"
 openingNeeded: "%points% needed to open your score"
