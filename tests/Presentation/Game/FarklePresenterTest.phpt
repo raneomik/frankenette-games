@@ -104,5 +104,6 @@ test('bank is the main button once dice are on the table, roll stays discreet', 
     $dom = DomQuery::fromHtml($board);
     Assert::contains('btn-primary', (string) $dom->find('button[formaction]')[0]['class']);
     Assert::notContains('btn-primary', (string) $dom->find('button[data-roll]')[0]['class']);
+    Assert::same('500', (string) $dom->find('x-farkle-keep')[0]['data-min-bank']); // score not opened yet
 });
 

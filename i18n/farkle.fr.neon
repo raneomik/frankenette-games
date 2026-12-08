@@ -6,6 +6,7 @@ rules: Les règles
 rulesHint: "Lance 6 dés, mets de côté ceux qui marquent, relance ou marque. 1 = 100, 5 = 50, brelan = valeur × 100 (brelan de 1 = 1000), 1-2-3-4-5-6 = 1500. Aucun dé qui marque : les points du tour sont perdus. 500 points dans un tour pour ouvrir ton score, 10000 pile pour gagner."
 die: "Dé %number% : %face%"
 turnPoints: "Points du tour : %points%"
+openingNeeded: "%points% pour ouvrir ton score"
 roll: Relancer
 bank: Marquer
 computerTurn: "Le tour de l'ordinateur"
