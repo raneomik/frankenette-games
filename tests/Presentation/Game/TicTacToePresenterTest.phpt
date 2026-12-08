@@ -140,3 +140,13 @@ test('a mark from someone not in the room: back to the lobby, the board untouche
     Assert::null($marked->exception);
     Assert::same(1, substr_count($marked->snippets()['snippet--board'] ?? '', 'data-mark='));
 });
+
+test('rematch! before the end: refused with a toast', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+
+    $rematch = $a->signal('rematch', ['room' => $room]);
+    Assert::null($rematch->exception);
+    Assert::contains('There is nothing to restart.', html_entity_decode($rematch->snippets()['snippet--toasts'] ?? '', ENT_QUOTES));
+});

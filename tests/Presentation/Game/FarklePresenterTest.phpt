@@ -107,3 +107,13 @@ test('bank is the main button once dice are on the table, roll stays discreet', 
     Assert::same('500', (string) $dom->find('x-farkle-keep')[0]['data-min-bank']); // score not opened yet
 });
 
+
+test('rematch! before the end: refused with a toast', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+
+    $rematch = $a->signal('rematch', ['room' => $room]);
+    Assert::null($rematch->exception);
+    Assert::contains('There is nothing to restart.', html_entity_decode($rematch->snippets()['snippet--toasts'] ?? '', ENT_QUOTES));
+});
