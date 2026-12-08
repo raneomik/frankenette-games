@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Model\Game\Farkle\Value;
+
+use App\Model\Game\Engine\Value\Result;
+
+/**
+ * the table as seen by one viewer (player or spectator: from the first seat)
+ */
+final readonly class FarkleView
+{
+    /**
+     * @param list<int> $dice on the table
+     */
+    public function __construct(
+        public array $dice = [],
+        public int $diceLeft = 6,
+        public int $turnPoints = 0,
+        public bool $myTurn = false,
+        public bool $canRoll = false,
+        public bool $canBank = false,
+        public int $myScore = 0,
+        public int $theirScore = 0,
+        public ?string $myName = null,
+        public ?string $theirName = null, // null: the computer (or nobody yet)
+        public ?string $lastFarkle = null, // username, '' for the computer
+        public ?Result $outcome = null,
+        public bool $canRematch = false,
+        public bool $solo = false,
+        public bool $spectator = false,
+        public bool $waiting = false,
+    ) {
+    }
+}

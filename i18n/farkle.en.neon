@@ -1,0 +1,9 @@
+unknownMove: Unknown move.
+invalidKeep: Invalid dice selection.
+keepNotScoring: "Every die you set aside must score."
+keepRequired: Set aside at least one scoring die.
+notOpened: You need 500 points in one turn to open your score.
+notYourTurn: "It's not your turn."
+spectator: "This game is full: you can only watch."
+over: "This game is over: start a rematch."
+noRematch: There is nothing to restart.

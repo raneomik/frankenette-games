@@ -1,0 +1,9 @@
+unknownMove: Neznámý tah.
+invalidKeep: Neplatný výběr kostek.
+keepNotScoring: Každá odložená kostka musí bodovat.
+keepRequired: Odlož aspoň jednu bodující kostku.
+notOpened: Ke vstupu do hry potřebuješ 500 bodů v jednom tahu.
+notYourTurn: Nejsi na tahu.
+spectator: "Hra je plná: můžeš se jen dívat."
+over: "Hra skončila: spusť odvetu."
+noRematch: Není co začít znovu.
