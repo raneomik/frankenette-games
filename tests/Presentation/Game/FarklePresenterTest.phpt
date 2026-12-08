@@ -64,6 +64,7 @@ test('solo: first roll shows the dice in the board snippet', function (): void {
     // 6 dice to pick from, or I farkled: the computer played its turn and it is my turn again, no dice on the table
     Assert::contains(substr_count($board, 'name="keep[]"'), [0, 6]);
     Assert::contains('data-roll', $board);
+    Assert::match('~<button[^>]*data-roll>Roll</button>~', $board); // no dice count: it changes with the dice ticked
     Assert::notContains('farkle.', $board);
     Assert::same([], sent($rolled, 'played.stream.latte'));
 });

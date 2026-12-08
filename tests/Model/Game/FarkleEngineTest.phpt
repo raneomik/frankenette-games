@@ -309,5 +309,38 @@ test('opponent left: the one who stays plays a new match against the computer', 
     $gamePlay->play($engine, 'r1', 'a', roll());
     $events = $store->load('r1');
     Assert::same(['matchStarted', 'rolled'], [$events[1]->type, $events[2]->type]);
-    Assert::same(['a', FarkleEngine::Computer], $events[2]->payload['seats']);
+    Assert::same(['a', FarkleEngine::Computer], $events[1]->payload['seats']);
+});
+
+test('opponent left with a spectator present: the one who stays plays the computer, the spectator stays out', function (): void {
+    $engine = engine();
+    [$gamePlay, $store, $rooms] = room(Duo + ['c' => 'Carol']);
+    $store->append('r1', new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 5, 1, 4, 6, 6], 'seats' => ['a', 'b']]));
+    $store->append('r1', new Event('banked', 'a', ['kept' => [0, 1, 2]])); // 250: refused live, fine in the log; b to play
+    $store->append('r1', new Event('rolled', 'b', ['kept' => [], 'dice' => [2, 3, 4, 6, 6, 2]])); // b farkles, a to play
+    $rooms->leave('r1', 'b', 'page-b');
+
+    $gamePlay->play($engine, 'r1', 'a', roll());
+    $events = $store->load('r1');
+    Assert::same('matchStarted', $events[3]->type);
+    $state = $gamePlay->state($engine, 'r1');
+    Assert::same(['a', FarkleEngine::Computer], $state->seats);
+    Assert::true($engine->view($state, 'c')->spectator);
+});
+
+test('solo: my farkle stays shown after the computer played its turn', function (): void {
+    $engine = engine();
+    $state = folded($engine, [
+        ['a', 'rolled', ['kept' => [], 'dice' => [2, 3, 4, 6, 6, 2], 'seats' => ['a', FarkleEngine::Computer]]],
+        rolled(FarkleEngine::Computer, [], [1, 1, 1, 2, 3, 4]),
+        banked(FarkleEngine::Computer, [0, 1, 2]),
+    ]);
+
+    $alice = $engine->view($state, 'a');
+    Assert::true($alice->myTurn);
+    Assert::same('Alice', $alice->lastFarkle);
+    Assert::same(1000, $alice->theirScore);
+
+    $state = $engine->apply($state, new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
+    Assert::null($engine->view($state, 'a')->lastFarkle); // my next roll clears it
 });

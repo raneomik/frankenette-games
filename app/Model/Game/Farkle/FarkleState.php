@@ -51,7 +51,7 @@ final readonly class FarkleState implements State
         return clone ($self, [
             'turnPoints' => $self->turnPoints + $self->keptPoints($kept),
             'dice' => $dice,
-            'lastFarkle' => null,
+            'lastFarkle' => $self->keptFarkle(),
         ]);
     }
 
@@ -75,15 +75,18 @@ final readonly class FarkleState implements State
             'turnPoints' => 0,
             'dice' => [],
             'diceLeft' => 6,
-            'lastFarkle' => null,
+            'lastFarkle' => $this->keptFarkle(),
             'winner' => $won ? $current : null,
             'turn' => $won ? $this->turn : 1 - $this->turn,
         ]);
     }
 
-    public function newMatch(int $matchNumber): self
+    /**
+     * @param array{string, string}|null $seats null: the first roll fixes them
+     */
+    public function newMatch(int $matchNumber, ?array $seats = null): self
     {
-        return new self($this->players, $matchNumber);
+        return new self($this->players, $matchNumber, $seats, null === $seats ? 0 : self::starter($seats, $matchNumber));
     }
 
     /**
@@ -157,13 +160,21 @@ final readonly class FarkleState implements State
         return null;
     }
 
+    /**
+     * a human's move clears the last farkle; the computer's turn, played in the same request, keeps the human's
+     */
+    private function keptFarkle(): ?string
+    {
+        return FarkleEngine::Computer === $this->current() && FarkleEngine::Computer !== $this->lastFarkle ? $this->lastFarkle : null;
+    }
+
     private function turnLost(): self
     {
         return clone ($this, [
             'turnPoints' => 0,
             'dice' => [],
             'diceLeft' => 6,
-            'lastFarkle' => $this->current(),
+            'lastFarkle' => $this->keptFarkle() ?? $this->current(),
             'turn' => 1 - $this->turn,
         ]);
     }

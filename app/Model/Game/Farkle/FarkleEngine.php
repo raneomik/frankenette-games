@@ -62,7 +62,10 @@ final readonly class FarkleEngine implements GameEngine
         }
 
         if ($this->isAbandoned($state, $playerId)) {
-            $started = new Event('matchStarted', $playerId, [], $state->matchNumber + 1);
+            // seated explicitly: the next present human (a spectator) is not pulled into the match
+            $started = new Event('matchStarted', $playerId, [
+                'seats' => [$playerId, self::Computer],
+            ], $state->matchNumber + 1);
 
             return [$started, ...$this->decide($this->apply($state, $started), $playerId, $move)];
         }
@@ -90,7 +93,7 @@ final readonly class FarkleEngine implements GameEngine
                 $this->eventSeats($state, $event),
             ),
             'banked' => $state->withBank(array_values($kept)),
-            'matchStarted' => $state->newMatch($event->matchNumber),
+            'matchStarted' => $state->newMatch($event->matchNumber, isset($event->payload['seats']) ? $this->eventSeats($state, $event) : null),
             default => $state,
         };
     }
