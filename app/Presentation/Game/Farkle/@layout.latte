@@ -6,7 +6,11 @@
 
 {block navbarContent}
     <div class="navbar-center">
-        <span class="font-bold text-lg">{_'farkle.title'|firstUpper} <span aria-hidden="true">⚀⚄</span></span>
+        <span class="flex items-center gap-2 font-bold text-lg">
+            {include tRoot('_icon/die.svg.latte'), face: 1, size: 'size-5 shrink-0', color: 'text-primary'}
+            {_'farkle.title'|firstUpper}
+            {include tRoot('_icon/die.svg.latte'), face: 5, size: 'size-5 shrink-0', color: 'text-secondary'}
+        </span>
     </div>
 {/block}
 

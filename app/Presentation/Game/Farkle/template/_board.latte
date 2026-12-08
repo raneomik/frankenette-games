@@ -3,7 +3,7 @@
 
 {var $computer = ('game.computer'|translate)}
 {* every zone keeps its size whatever the state: the table never moves *}
-{var $die = 'grid size-12 sm:size-14 place-items-center rounded-box bg-base-100 text-4xl sm:text-5xl leading-none '}
+{var $die = 'grid size-12 sm:size-14 place-items-center rounded-box bg-base-100 '}
 <div class="card-body items-center gap-4" n:attr="data-waiting: $state->waiting ?: null">
     <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
         <span class="truncate text-right">{$state->myName}</span>
@@ -27,10 +27,10 @@
                 {if $state->myTurn}
                     <label class="{$die} cursor-pointer transition-colors hover:bg-base-300 has-checked:bg-primary has-checked:text-primary-content has-focus-visible:outline-2 has-focus-visible:outline-primary">
                         <input type="checkbox" name="keep[]" value="{$index}" class="sr-only" aria-label="{$label}">
-                        <span aria-hidden="true">{=mb_chr(0x267F + $face)}</span>
+                        {include tRoot('_icon/die.svg.latte'), face: $face, size: 'size-4/5', color: 'text-current'}
                     </label>
                 {else}
-                    <span class="{$die}" role="img" aria-label="{$label}">{=mb_chr(0x267F + $face)}</span>
+                    <span class="{$die}" role="img" aria-label="{$label}">{include tRoot('_icon/die.svg.latte'), face: $face, size: 'size-4/5'}</span>
                 {/if}
             {/foreach}
         </div>

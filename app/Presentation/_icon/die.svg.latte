@@ -1,0 +1,15 @@
+{* a die face 1..6 drawn with pips (Unicode ⚀–⚅ depends on the font) *}
+{default $color = 'text-base-content'}
+{var $l = 27, $c = 50, $r = 73}
+{var $pips = [
+    1 => [[$c, $c]],
+    2 => [[$l, $l], [$r, $r]],
+    3 => [[$l, $l], [$c, $c], [$r, $r]],
+    4 => [[$l, $l], [$r, $l], [$l, $r], [$r, $r]],
+    5 => [[$l, $l], [$r, $l], [$c, $c], [$l, $r], [$r, $r]],
+    6 => [[$l, $l], [$r, $l], [$l, $c], [$r, $c], [$l, $r], [$r, $r]],
+][$face]}
+<svg n:class="$size, $color" viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="6" y="6" width="88" height="88" rx="18" fill="none" stroke="currentColor" stroke-width="7"/>
+    <circle n:foreach="$pips as [$x, $y]" cx="{$x}" cy="{$y}" r="9" fill="currentColor"/>
+</svg>
