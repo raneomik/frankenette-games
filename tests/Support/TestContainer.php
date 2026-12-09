@@ -13,6 +13,9 @@ use Raneomik\NetteMercure\BroadcasterInterface;
 
 final class TestContainer
 {
+    // per project: a shared /tmp dir mixes the compiled caches of sibling apps; wiped around each run (tests/setup.php)
+    public const string TempDir = __DIR__ . '/../../var/temp/tests';
+
     private static ?string $database = null;
 
     /**
@@ -22,7 +25,7 @@ final class TestContainer
     {
         $configurator = new Configurator();
         new Bootstrap($configurator)->prepare();
-        $tempDir = sys_get_temp_dir() . '/frankenette-games-tests';
+        $tempDir = self::TempDir;
         @mkdir($tempDir . '/sessions', recursive: true);
         $configurator
             ->setTempDirectory($tempDir)

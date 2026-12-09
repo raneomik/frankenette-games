@@ -60,7 +60,7 @@ stan: ## Run phpstan
 ts: ## Run typescript validation
 	@npm run validate && echo 'typescript ok'
 test: ## Run tests
-	@vendor/bin/tester tests -C -s
+	@vendor/bin/tester tests -C -s --setup tests/setup.php
 ci: ecs rector stan ts test
 
 assets.dev: ## Run dev npm script
