@@ -70,6 +70,12 @@ mercure:
     url: '%baseUrl%/.well-known/mercure'
     jwt:
         key: %mercureJwtSecret%
+        # pinned to MERCURE_ISSUER (Bootstrap): the same tokens whichever address the page was served from
+        claims:
+            iss: %mercureIss%
+            aud: %mercureAud%
+            sub: %mercureIss%
+            clientId: %mercureIss%
 
     autoDiscovery: true
 

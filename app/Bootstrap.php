@@ -6,10 +6,8 @@ namespace App;
 
 use App\Core\Runner\RunnerType;
 use App\Core\Tracy\StderrLogger;
-use Nette\Application\Application;
 use Nette\Bootstrap\Configurator;
 use Nette\DI\Container;
-use Nette\Http\Helpers;
 use Nette\Utils\FileSystem;
 use Raneomik\NetteFrankenphp\ApplicationBootstrap;
 use Tracy;
@@ -42,15 +40,8 @@ final readonly class Bootstrap implements ApplicationBootstrap
     public function createContainer(): Container
     {
         $this->applyMountPrefix();
-        $container = $this->configurator->createContainer();
 
-        // classic request cycle only (worker mode is served by Caddy, which encodes responses itself)
-        if (! $this->isDebug() && RunnerType::Frankenphp !== RunnerType::tryFrom((string) ($_SERVER['APP_RUNNER'] ?? 'nette'))) {
-            // for benchmarking tool - removes tracy bar in debug mode
-            $this->applyContentLengthHeader($container->getByType(Application::class));
-        }
-
-        return $container;
+        return $this->configurator->createContainer();
     }
 
     /**
@@ -58,8 +49,9 @@ final readonly class Bootstrap implements ApplicationBootstrap
      * the edge proxy strips that path (Caddy handle_path) and announces it in X-Forwarded-Prefix. Put back here,
      * per request, before Nette reads the URL: links, assets, the Mercure hub, the PWA routes and the cookies
      * then get it (basePath /games/); a request without the header, on the own domain, stays at the root.
-     * Trusted only from a TRUSTED_PROXIES address and for that exact value: a client cannot pick a prefix
-     * (the own domain's route also deletes the header).
+     * Trusted for that exact value only, and the header only ever comes from the edge: its own-domain route deletes
+     * it, its mount route sets it, and the container's Caddy drops it from any peer outside the private network
+     * (.docker/frankenphp/Caddyfile). No REMOTE_ADDR check here: Caddy's trusted_proxies makes it the visitor's IP.
      */
     private function applyMountPrefix(): void
     {
@@ -81,18 +73,22 @@ final readonly class Bootstrap implements ApplicationBootstrap
     {
         $prefix = rtrim((string) getenv('APP_MOUNT_PREFIX'), '/');
         $sent = rtrim((string) ($_SERVER['HTTP_X_FORWARDED_PREFIX'] ?? ''), '/');
-        if ('' === $prefix || $sent !== $prefix) {
-            return '';
-        }
 
-        $remote = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-        foreach ($this->listFromEnv('TRUSTED_PROXIES') as $proxy) {
-            if (Helpers::ipMatch($remote, $proxy)) {
-                return $prefix;
-            }
-        }
+        return '' !== $prefix && $sent === $prefix ? $prefix : '';
+    }
 
-        return '';
+    /**
+     * @return array{mercureIss: ?string, mercureAud: ?string}
+     */
+    private function mercureClaims(string $issuer): array
+    {
+        $issuer = rtrim($issuer, '/');
+
+        // null: nette-mercure derives them from the hub URL (dev, no MERCURE_ISSUER)
+        return [
+            'mercureIss' => '' === $issuer ? null : $issuer,
+            'mercureAud' => '' === $issuer ? null : $issuer . '/.well-known/mercure',
+        ];
     }
 
     public function initializeEnvironment(): void
@@ -144,6 +140,9 @@ final readonly class Bootstrap implements ApplicationBootstrap
                 // e.g. https://minigames.raneomik.fr: the reference address for canonical, hreflang, og:url and
                 // the sitemap when the app is reachable at two addresses (APP_MOUNT_PREFIX); empty = the current one
                 'canonicalUrl' => (string) getenv('CANONICAL_URL'),
+                // the only issuer the hub accepts (Caddyfile "issuer"): the JWT claims are pinned to it, else they
+                // follow the hub URL of the request, which under APP_MOUNT_PREFIX is another site's host (rejected)
+                ...$this->mercureClaims((string) getenv('MERCURE_ISSUER')),
                 // Web Push (pwa: push, config/common.neon), off while empty: generate a pair with
                 // php -r 'require "vendor/autoload.php"; print_r(Minishlink\WebPush\VAPID::createVapidKeys());'
                 'vapidPublicKey' => (string) getenv('VAPID_PUBLIC_KEY'),
@@ -156,18 +155,6 @@ final readonly class Bootstrap implements ApplicationBootstrap
                 'umamiScriptUrl' => (string) getenv('UMAMI_SCRIPT_URL'),
                 'umamiWebsiteId' => (string) getenv('UMAMI_WEBSITE_ID'),
             ]);
-    }
-
-    private function applyContentLengthHeader(Application $application): void
-    {
-        $application->onStartup[] = function (): void {
-            ob_start('ob_gzhandler');
-        };
-
-        $application->onShutdown[] = function (Application $application, ?\Throwable $e = null): void {
-            header('Content-Length: ' . ob_get_length()); // the length of the gzip'd content
-            Tracy\Debugger::removeOutputBuffers($e instanceof \Throwable);
-        };
     }
 
     /**
@@ -183,9 +170,9 @@ final readonly class Bootstrap implements ApplicationBootstrap
      */
     private function listFromEnv(string $name): array
     {
-        return array_values(array_filter(
-            array_map(trim(...), explode(',', (string) getenv($name))),
-            static fn (string $value): bool => '' !== $value,
-        ));
+        return explode(',', (string) getenv($name))
+            |> (fn($x): array => array_map(trim(...), $x))
+            |> (fn($x): array => array_filter($x, static fn(string $value): bool => '' !== $value))
+            |> array_values(...);
     }
 }
