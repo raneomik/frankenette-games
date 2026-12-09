@@ -6,9 +6,9 @@
 {foreach $pages as $page}
     {* one <url> per language, each listing all the translations (same as the hreflang links of the pages) *}
     <url n:foreach="$locales as $locale">
-        <loc>{link "//$page", locale: $locale}</loc>
-        <xhtml:link n:foreach="$locales as $alternate" rel="alternate" hreflang="{$alternate}" href="{link "//$page", locale: $alternate}"/>
-        <xhtml:link rel="alternate" hreflang="x-default" href="{link "//$page", locale: null}"/>
+        <loc>{link "//$page", locale: $locale|canonical}</loc>
+        <xhtml:link n:foreach="$locales as $alternate" rel="alternate" hreflang="{$alternate}" href="{link "//$page", locale: $alternate|canonical}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{link "//$page", locale: null|canonical}"/>
     </url>
 {/foreach}
 </urlset>

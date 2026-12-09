@@ -35,11 +35,11 @@ final class TicTacToePresenter extends TurnBasedGamePresenter
     protected function streamParams(): array
     {
         return [
-            'markUrls' => array_map(fn (int $cell): string => $this->link('mark!', [
+            'markUrls' => array_map(fn (int $cell): string => $this->appLink('mark!', [
                 'room' => $this->room,
                 'cell' => $cell,
             ]), range(0, 8)),
-            'rematchUrl' => $this->link('rematch!', [
+            'rematchUrl' => $this->appLink('rematch!', [
                 'room' => $this->room,
             ]),
         ];

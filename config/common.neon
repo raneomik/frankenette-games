@@ -26,9 +26,11 @@ di:
 
 http:
     proxy: %trustedProxies%
+    cookiePath: %cookiePath%  # "/" or APP_MOUNT_PREFIX + "/", per request (Bootstrap)
 
 
 session:
+    name: minigames  # not PHPSESSID: under APP_MOUNT_PREFIX, another Nette app shares the origin
     savePath: %tempDir%/sessions
     expiration: 30 days
 
@@ -52,7 +54,7 @@ latte:
     strictTypes: yes
     strictParsing: yes
     extensions:
-        - App\Presentation\Accessory\LatteExtension(%runner%, umamiScriptUrl: %umamiScriptUrl%, umamiWebsiteId: %umamiWebsiteId%)
+        - App\Presentation\Accessory\LatteExtension(%runner%, canonicalUrl: %canonicalUrl%, umamiScriptUrl: %umamiScriptUrl%, umamiWebsiteId: %umamiWebsiteId%)
 
 translation:
     locales:
@@ -77,6 +79,10 @@ pwa:
     manifest:
         name: frankenette games
         shortName: minigames
+        # relative to the manifest URL: the app's own path, root or APP_MOUNT_PREFIX (the defaults, "/", would
+        # claim the whole origin, the host site included)
+        startUrl: ./
+        scope: ./
         description: 'Real-time multiplayer mini games: rock paper scissors, tic-tac-toe, farkle'
         backgroundColor: '#11161c'
         themeColor: '#11161c'

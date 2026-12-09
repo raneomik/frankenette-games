@@ -9,6 +9,7 @@ use App\Core\Tracy\StderrLogger;
 use Nette\Application\Application;
 use Nette\Bootstrap\Configurator;
 use Nette\DI\Container;
+use Nette\Http\Helpers;
 use Nette\Utils\FileSystem;
 use Raneomik\NetteFrankenphp\ApplicationBootstrap;
 use Tracy;
@@ -40,6 +41,7 @@ final readonly class Bootstrap implements ApplicationBootstrap
 
     public function createContainer(): Container
     {
+        $this->applyMountPrefix();
         $container = $this->configurator->createContainer();
 
         // classic request cycle only (worker mode is served by Caddy, which encodes responses itself)
@@ -49,6 +51,48 @@ final readonly class Bootstrap implements ApplicationBootstrap
         }
 
         return $container;
+    }
+
+    /**
+     * The app is reachable on its own domain AND under a path of another site (APP_MOUNT_PREFIX, e.g. "/games"):
+     * the edge proxy strips that path (Caddy handle_path) and announces it in X-Forwarded-Prefix. Put back here,
+     * per request, before Nette reads the URL: links, assets, the Mercure hub, the PWA routes and the cookies
+     * then get it (basePath /games/); a request without the header, on the own domain, stays at the root.
+     * Trusted only from a TRUSTED_PROXIES address and for that exact value: a client cannot pick a prefix
+     * (the own domain's route also deletes the header).
+     */
+    private function applyMountPrefix(): void
+    {
+        $prefix = $this->mountPrefix();
+        $this->configurator->addDynamicParameters([
+            'cookiePath' => $prefix . '/',
+        ]);
+
+        if ('' === $prefix) {
+            return;
+        }
+
+        $_SERVER['REQUEST_URI'] = $prefix . ($_SERVER['REQUEST_URI'] ?? '/');
+        // Nette\Http\RequestFactory takes the basePath from the script's directory
+        $_SERVER['SCRIPT_NAME'] = $prefix . '/index.php';
+    }
+
+    private function mountPrefix(): string
+    {
+        $prefix = rtrim((string) getenv('APP_MOUNT_PREFIX'), '/');
+        $sent = rtrim((string) ($_SERVER['HTTP_X_FORWARDED_PREFIX'] ?? ''), '/');
+        if ('' === $prefix || $sent !== $prefix) {
+            return '';
+        }
+
+        $remote = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        foreach ($this->listFromEnv('TRUSTED_PROXIES') as $proxy) {
+            if (Helpers::ipMatch($remote, $proxy)) {
+                return $prefix;
+            }
+        }
+
+        return '';
     }
 
     public function initializeEnvironment(): void
@@ -94,6 +138,12 @@ final readonly class Bootstrap implements ApplicationBootstrap
                 'mercureJwtSecret' => (string) getenv('MERCURE_JWT_SECRET'),
                 // e.g. "172.16.0.0/12": reverse proxy network, for an https:// baseUrl
                 'trustedProxies' => $this->listFromEnv('TRUSTED_PROXIES'),
+                // cookie path, set per request (applyMountPrefix): under another site's path, the session and
+                // locale cookies must not collide with that site's own (same names, same origin)
+                'cookiePath' => '/',
+                // e.g. https://minigames.raneomik.fr: the reference address for canonical, hreflang, og:url and
+                // the sitemap when the app is reachable at two addresses (APP_MOUNT_PREFIX); empty = the current one
+                'canonicalUrl' => (string) getenv('CANONICAL_URL'),
                 // Web Push (pwa: push, config/common.neon), off while empty: generate a pair with
                 // php -r 'require "vendor/autoload.php"; print_r(Minishlink\WebPush\VAPID::createVapidKeys());'
                 'vapidPublicKey' => (string) getenv('VAPID_PUBLIC_KEY'),

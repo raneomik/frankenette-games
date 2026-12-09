@@ -7,7 +7,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const turboContainers = document.querySelectorAll('[data-turbo-listen]') as NodeListOf<HTMLElement>;
 
     // locale prefix: the router then sets the translator locale, so the JWT is granted for this page's localized topics
-    const subUrl = new URL(`/${document.documentElement.lang}/subscribe`, window.origin);
+    // relative to <base href> (the app's base path: root or APP_MOUNT_PREFIX)
+    const subUrl = new URL(`${document.documentElement.lang}/subscribe`, document.baseURI);
     turboContainers.forEach((container: HTMLElement) => {
         const topicToListenTo = container.dataset.turboListen as string;
         // "topics[]": with a repeated "topics", PHP keeps only the last value
