@@ -42,15 +42,8 @@ final readonly class Bootstrap implements ApplicationBootstrap
     public function createContainer(): Container
     {
         $this->applyMountPrefix();
-        $container = $this->configurator->createContainer();
 
-        // classic request cycle only (worker mode is served by Caddy, which encodes responses itself)
-        if (! $this->isDebug() && RunnerType::Frankenphp !== RunnerType::tryFrom((string) ($_SERVER['APP_RUNNER'] ?? 'nette'))) {
-            // for benchmarking tool - removes tracy bar in debug mode
-            $this->applyContentLengthHeader($container->getByType(Application::class));
-        }
-
-        return $container;
+        return $this->configurator->createContainer();
     }
 
     /**
@@ -93,6 +86,20 @@ final readonly class Bootstrap implements ApplicationBootstrap
         }
 
         return '';
+    }
+
+    /**
+     * @return array{mercureIss: ?string, mercureAud: ?string}
+     */
+    private function mercureClaims(string $issuer): array
+    {
+        $issuer = rtrim($issuer, '/');
+
+        // null: nette-mercure derives them from the hub URL (dev, no MERCURE_ISSUER)
+        return [
+            'mercureIss' => '' === $issuer ? null : $issuer,
+            'mercureAud' => '' === $issuer ? null : $issuer . '/.well-known/mercure',
+        ];
     }
 
     public function initializeEnvironment(): void
@@ -144,6 +151,9 @@ final readonly class Bootstrap implements ApplicationBootstrap
                 // e.g. https://minigames.raneomik.fr: the reference address for canonical, hreflang, og:url and
                 // the sitemap when the app is reachable at two addresses (APP_MOUNT_PREFIX); empty = the current one
                 'canonicalUrl' => (string) getenv('CANONICAL_URL'),
+                // the only issuer the hub accepts (Caddyfile "issuer"): the JWT claims are pinned to it, else they
+                // follow the hub URL of the request, which under APP_MOUNT_PREFIX is another site's host (rejected)
+                ...$this->mercureClaims((string) getenv('MERCURE_ISSUER')),
                 // Web Push (pwa: push, config/common.neon), off while empty: generate a pair with
                 // php -r 'require "vendor/autoload.php"; print_r(Minishlink\WebPush\VAPID::createVapidKeys());'
                 'vapidPublicKey' => (string) getenv('VAPID_PUBLIC_KEY'),
@@ -156,18 +166,6 @@ final readonly class Bootstrap implements ApplicationBootstrap
                 'umamiScriptUrl' => (string) getenv('UMAMI_SCRIPT_URL'),
                 'umamiWebsiteId' => (string) getenv('UMAMI_WEBSITE_ID'),
             ]);
-    }
-
-    private function applyContentLengthHeader(Application $application): void
-    {
-        $application->onStartup[] = function (): void {
-            ob_start('ob_gzhandler');
-        };
-
-        $application->onShutdown[] = function (Application $application, ?\Throwable $e = null): void {
-            header('Content-Length: ' . ob_get_length()); // the length of the gzip'd content
-            Tracy\Debugger::removeOutputBuffers($e instanceof \Throwable);
-        };
     }
 
     /**
