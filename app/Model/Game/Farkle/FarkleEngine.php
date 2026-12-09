@@ -89,9 +89,9 @@ final readonly class FarkleEngine implements GameEngine
 
         return match ($event->type) {
             'rolled' => $state->withRoll($kept, $dice, $this->eventSeats($state, $event))
-                ->withComputerStep($state, (string) $event->playerId, $kept, $dice),
+                ->withTurnRecord($state, (string) $event->playerId, $kept, $dice),
             'banked' => $state->withBank($kept)
-                ->withComputerStep($state, (string) $event->playerId, $kept, dice: null),
+                ->withTurnRecord($state, (string) $event->playerId, $kept, dice: null),
             'matchStarted' => $state->newMatch($event->matchNumber, isset($event->payload['seats']) ? $this->eventSeats($state, $event) : null),
             default => $state,
         };
@@ -109,6 +109,8 @@ final readonly class FarkleEngine implements GameEngine
         $me = $seated ? $viewerId : (string) $seats[0];
         $opponent = $seats[0] === $me ? $seats[1] : $seats[0];
         $myTurn = $seated && $this->mayMove($state, $viewerId);
+        // the one who played the turn saw it live
+        $previous = $viewerId === ($state->previousTurn['player'] ?? null) ? null : $state->previousTurn;
 
         return new FarkleView(
             dice: $state->dice,
@@ -123,13 +125,15 @@ final readonly class FarkleEngine implements GameEngine
             theirName: null === $opponent ? null : $state->username($opponent),
             lastFarkle: null === $state->lastFarkle ? null : ($state->username($state->lastFarkle) ?? ''),
             myFarkle: null !== $state->lastFarkle && $state->lastFarkle === $viewerId,
+            farkledDice: $state->farkledDice,
             outcome: $state->isOver() && $seated ? ($state->winner === $viewerId ? Result::Win : Result::Lose) : null,
             canRematch: $state->isOver() && $seated,
             solo: self::Computer === $opponent,
             spectator: ! $seated,
             waiting: [] === array_diff($state->humans(), [$viewerId]),
-            computerRolls: $state->computerRolls,
-            computerBanked: $state->computerBanked,
+            previousPlayer: null === $previous ? null : ($state->username($previous['player']) ?? ''),
+            previousRolls: $previous['rolls'] ?? [],
+            previousBanked: $previous['banked'] ?? null,
             keepPoints: $myTurn ? $this->keepPoints($state->dice) : [],
         );
     }

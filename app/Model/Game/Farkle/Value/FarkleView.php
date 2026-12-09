@@ -13,7 +13,8 @@ final readonly class FarkleView
 {
     /**
      * @param list<int> $dice on the table
-     * @param list<array{dice: list<int>, kept: list<int>}> $computerRolls the computer's last turn, roll by roll
+     * @param list<int> $farkledDice
+     * @param list<array{dice: list<int>, kept: list<int>}> $previousRolls the previous player's turn, roll by roll
      * @param list<int|null> $keepPoints points of each selection of the dice, by bit mask (bit i = die i), null: a die does not score; [] when not my turn
      */
     public function __construct(
@@ -29,13 +30,15 @@ final readonly class FarkleView
         public ?string $theirName = null, // null: the computer (or nobody yet)
         public ?string $lastFarkle = null, // username, '' for the computer
         public bool $myFarkle = false, // the last farkle is the viewer's own: "you lose your turn"
+        public array $farkledDice = [], // the roll that lost the turn
         public ?Result $outcome = null,
         public bool $canRematch = false,
         public bool $solo = false,
         public bool $spectator = false,
         public bool $waiting = false,
-        public array $computerRolls = [],
-        public ?int $computerBanked = null, // null: the computer lost its turn
+        public ?string $previousPlayer = null, // username, '' for the computer
+        public array $previousRolls = [],
+        public ?int $previousBanked = null, // null: the turn was lost
         public array $keepPoints = [],
     ) {
     }

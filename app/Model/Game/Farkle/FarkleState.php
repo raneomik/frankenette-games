@@ -17,8 +17,9 @@ final readonly class FarkleState implements State
      * @param list<int> $dice on the table, [] at the start of a turn
      * @param int $diceLeft dice the next roll throws when nothing is on the table
      * @param string|null $lastFarkle userId who just lost their turn
-     * @param list<array{dice: list<int>, kept: list<int>}> $computerRolls the computer's turn since the last human move, replayed by the board
-     * @param int|null $computerBanked points the computer banked at the end of that turn, null: it lost the turn
+     * @param list<array{dice: list<int>, kept: list<int>}> $turnRolls the turn in progress, roll by roll
+     * @param array{player: string, rolls: list<array{dice: list<int>, kept: list<int>}>, banked: int|null}|null $previousTurn the last finished turn, shown until the next player's first roll; banked null: the turn was lost
+     * @param list<int> $farkledDice the roll that made $lastFarkle lose the turn ([] for a bank over the goal)
      */
     public function __construct(
         public array $players,
@@ -31,8 +32,9 @@ final readonly class FarkleState implements State
         public int $diceLeft = 6,
         public ?string $lastFarkle = null,
         public ?string $winner = null,
-        public array $computerRolls = [],
-        public ?int $computerBanked = null,
+        public array $turnRolls = [],
+        public ?array $previousTurn = null,
+        public array $farkledDice = [],
     ) {
     }
 
@@ -49,13 +51,14 @@ final readonly class FarkleState implements State
         ]) : $this;
 
         if (! FarkleScore::scores($dice)) {
-            return $self->turnLost();
+            return $self->turnLost($dice);
         }
 
         return clone ($self, [
             'turnPoints' => $self->turnPoints + $self->keptPoints($kept),
             'dice' => $dice,
             'lastFarkle' => $self->keptFarkle(),
+            'farkledDice' => null === $self->keptFarkle() ? [] : $self->farkledDice,
         ]);
     }
 
@@ -80,6 +83,7 @@ final readonly class FarkleState implements State
             'dice' => [],
             'diceLeft' => 6,
             'lastFarkle' => $this->keptFarkle(),
+            'farkledDice' => null === $this->keptFarkle() ? [] : $this->farkledDice,
             'winner' => $won ? $current : null,
             'turn' => $won ? $this->turn : 1 - $this->turn,
         ]);
@@ -173,20 +177,13 @@ final readonly class FarkleState implements State
     }
 
     /**
-     * records the computer's move for the board; a human move starts a new record
+     * records the move for the recap: the turn in progress, then, once it ends, the previous turn
      * @param list<int> $kept
      * @param list<int>|null $dice null for a bank
      */
-    public function withComputerStep(self $before, string $playerId, array $kept, ?array $dice): self
+    public function withTurnRecord(self $before, string $playerId, array $kept, ?array $dice): self
     {
-        if (FarkleEngine::Computer !== $playerId) {
-            return clone ($this, [
-                'computerRolls' => [],
-                'computerBanked' => null,
-            ]);
-        }
-
-        $rolls = $before->computerRolls;
+        $rolls = $before->turnRolls;
         $last = array_pop($rolls);
         if (null !== $last) {
             $rolls[] = [
@@ -195,24 +192,45 @@ final readonly class FarkleState implements State
             ];
         }
 
-        $banked = $this->score(FarkleEngine::Computer) - $before->score(FarkleEngine::Computer);
-
-        return clone ($this, [
-            'computerRolls' => null === $dice ? $rolls : [...$rolls, [
+        if (null !== $dice) {
+            $rolls[] = [
                 'dice' => $dice,
                 'kept' => [],
-            ]],
-            'computerBanked' => null === $dice && 0 < $banked ? $banked : null,
+            ];
+        }
+
+        if ($this->current() === $playerId && ! $this->isOver()) {
+            return clone ($this, [
+                'turnRolls' => $rolls,
+                'previousTurn' => [] === $before->turnRolls ? null : $this->previousTurn,
+            ]);
+        }
+
+        $banked = $this->score($playerId) - $before->score($playerId);
+
+        return clone ($this, [
+            'turnRolls' => [],
+            'previousTurn' => [
+                'player' => $playerId,
+                'rolls' => $rolls,
+                'banked' => 0 < $banked ? $banked : null,
+            ],
         ]);
     }
 
-    private function turnLost(): self
+    /**
+     * @param list<int> $dice the roll that scored nothing, shown to everyone; none for a bank over the goal
+     */
+    private function turnLost(array $dice = []): self
     {
+        $kept = $this->keptFarkle();
+
         return clone ($this, [
             'turnPoints' => 0,
             'dice' => [],
             'diceLeft' => 6,
-            'lastFarkle' => $this->keptFarkle() ?? $this->current(),
+            'lastFarkle' => $kept ?? $this->current(),
+            'farkledDice' => null === $kept ? $dice : $this->farkledDice,
             'turn' => 1 - $this->turn,
         ]);
     }

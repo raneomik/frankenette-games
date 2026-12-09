@@ -16,6 +16,7 @@
             <a n:href=":Game:RockPaperScissors:default" class="btn btn-primary">
                 {_'home.play'}
             </a>
+
             {capture $cross}
                 {include tRoot('_icon/tttMark.svg.latte'), symbol: X, size: 'size-5 shrink-0', color: 'text-error'}
             {/capture}
@@ -25,7 +26,8 @@
             <a n:href=":Game:TicTacToe:default" class="btn btn-secondary">
                 {_'home.playTicTacToe', [cross => $cross, round => $round]|noescape}
             </a>
-            <a n:href=":Game:Farkle:default" class="btn btn-accent sm:col-span-2">
+
+            <a n:href=":Game:Farkle:default" class="btn btn-accent sm:col-span-2 w-xs m-auto">
                 {capture $one}{include tRoot('_icon/die.svg.latte'), face: 1, size: 'size-5 shrink-0'}{/capture}
                 {capture $five}{include tRoot('_icon/die.svg.latte'), face: 5, size: 'size-5 shrink-0'}{/capture}
                 {_'home.playFarkle', [one => $one, five => $five]|noescape}

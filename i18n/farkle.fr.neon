@@ -1,6 +1,6 @@
 title: Le 10000
 description: "Joue au 10000 en ligne, contre un ami ou contre l'ordinateur."
-inviteDescription: "Tu es invité à une partie de 10000 : ouvre le lien pour jouer."
+inviteDescription: "On vous invite à une partie de 10000 : ouvrez le lien pour jouer."
 lobbyTitle: Le 10000 - Salon
 rules: Les règles
 rulesHint: '''
@@ -19,19 +19,19 @@ rulesHint: '''
 die: "Dé %number% : %face%"
 turnPoints: "Points du tour : %points%"
 openingNeeded: "%points% pour ouvrir ton score"
+keepRolling: Relancer
 roll: Lancer les dés
-bank: Marquer
-computerTurn: "Le tour de l'ordinateur"
-computerBanked: "L'ordinateur marque %points%."
-youArefarkled: "Raté ! tu perds son tour."
+bank: Marquer et finir
+previousTurn: "Tour : %player%"
+banked: "%player% marque %points%."
 farkled: "Raté ! %player% perd son tour."
 myFarkle: "Raté ! Tu perds ton tour."
-yourTurn: "À toi : coche les dés à mettre de côté."
+yourTurn: "À toi : lance les dés et coche ce que tu veux mettre de côté."
 theirTurn: "%player% lance les dés…"
 win: Tu as gagné !
 lose: Tu as perdu.
 rematch: Revanche
-spectating: "Cette partie est complète : tu regardes."
+spectating: "Cette partie est complète : tu la regardes."
 soloHint: Joue contre l'ordinateur en attendant.
 hasPlayed: a joué.
 rematchStarted: a lancé une revanche.

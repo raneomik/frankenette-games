@@ -147,6 +147,9 @@ test('a roll with no scoring die loses the turn', function (): void {
     $bob = $engine->view($state, 'b');
     Assert::true($bob->myTurn);
     Assert::false($bob->myFarkle); // Bob reads "Alice loses the turn", Alice reads "you lose your turn"
+    Assert::same([2, 3, 4, 6, 6, 2], $alice->farkledDice); // the losing roll stays shown, to both
+    Assert::same([2, 3, 4, 6, 6, 2], $bob->farkledDice);
+    Assert::same([], $alice->dice);
 });
 
 test('a bank adds the turn to the score and passes the turn', function (): void {
@@ -344,10 +347,12 @@ test('solo: my farkle stays shown after the computer played its turn', function 
     $alice = $engine->view($state, 'a');
     Assert::true($alice->myTurn);
     Assert::same('Alice', $alice->lastFarkle);
+    Assert::same([2, 3, 4, 6, 6, 2], $alice->farkledDice); // still mine after the computer's turn
     Assert::same(1000, $alice->theirScore);
 
     $state = $engine->apply($state, new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
     Assert::null($engine->view($state, 'a')->lastFarkle); // my next roll clears it
+    Assert::same([], $engine->view($state, 'a')->farkledDice);
 });
 
 test('solo: the view replays the computer turn, roll by roll, with the dice it kept and what it banked', function (): void {
@@ -360,19 +365,44 @@ test('solo: the view replays the computer turn, roll by roll, with the dice it k
     ]);
 
     $alice = $engine->view($state, 'a');
-    Assert::same([['dice' => [1, 1, 1, 2, 3, 4], 'kept' => [0, 1, 2]], ['dice' => [5, 2, 3], 'kept' => [0]]], $alice->computerRolls);
-    Assert::same(1050, $alice->computerBanked);
+    Assert::same([['dice' => [1, 1, 1, 2, 3, 4], 'kept' => [0, 1, 2]], ['dice' => [5, 2, 3], 'kept' => [0]]], $alice->previousRolls);
+    Assert::same(1050, $alice->previousBanked);
 
     $state = $engine->apply($state, new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
-    Assert::same([], $engine->view($state, 'a')->computerRolls); // my next roll clears it
+    Assert::same([], $engine->view($state, 'a')->previousRolls); // my next roll clears it
 
     $farkled = folded($engine, [
         ['a', 'rolled', ['kept' => [], 'dice' => [2, 3, 4, 6, 6, 2], 'seats' => ['a', FarkleEngine::Computer]]],
         rolled(FarkleEngine::Computer, [], [2, 3, 4, 6, 6, 2]),
     ]);
     $alice = $engine->view($farkled, 'a');
-    Assert::same([['dice' => [2, 3, 4, 6, 6, 2], 'kept' => []]], $alice->computerRolls);
-    Assert::null($alice->computerBanked);
+    Assert::same([['dice' => [2, 3, 4, 6, 6, 2], 'kept' => []]], $alice->previousRolls);
+    Assert::null($alice->previousBanked);
+});
+
+test('duo: the next player sees the previous turn, roll by roll, until their first roll', function (): void {
+    $engine = engine();
+    $state = folded($engine, [
+        rolled('a', [], [1, 1, 1, 2, 3, 4]),
+        rolled('a', [0, 1, 2], [5, 2, 3]),
+        banked('a', [0]),
+    ]);
+
+    $bob = $engine->view($state, 'b');
+    Assert::same('Alice', $bob->previousPlayer);
+    Assert::same([['dice' => [1, 1, 1, 2, 3, 4], 'kept' => [0, 1, 2]], ['dice' => [5, 2, 3], 'kept' => [0]]], $bob->previousRolls);
+    Assert::same(1050, $bob->previousBanked);
+    Assert::same([], $engine->view($state, 'a')->previousRolls); // Alice played it, no recap for her
+    Assert::same('Alice', $engine->view($state, 'c')->previousPlayer); // a spectator sees it
+
+    $state = $engine->apply($state, new Event('rolled', 'b', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
+    Assert::same([], $engine->view($state, 'b')->previousRolls); // Bob's first roll clears it
+
+    $state = $engine->apply($state, new Event('rolled', 'b', ['kept' => [0], 'dice' => [2, 3, 4, 6, 6]]));
+    $alice = $engine->view($state, 'a');
+    Assert::same('Bob', $alice->previousPlayer);
+    Assert::same([['dice' => [1, 2, 3, 4, 6, 6], 'kept' => [0]], ['dice' => [2, 3, 4, 6, 6], 'kept' => []]], $alice->previousRolls);
+    Assert::null($alice->previousBanked); // Bob lost his turn
 });
 
 test('keepPoints: the points of every selection of the dice on the table, by bit mask (bit i = die i)', function (): void {

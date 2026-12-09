@@ -15,14 +15,20 @@
             {* outside the snippet: Mercure streams render _board from the receiver's side (no page link);
                the invite link is the main button while the board says [data-waiting], then a discreet link *}
             <div class="flex flex-col items-center gap-2 px-6 pb-8">
-                <x-clipboard type="button" data-clipboard-text="{link join $room, locale: null|absoluteUrl}"
-                             data-copied="{_'app.copied'}"
-                        class="clipboard tooltip btn btn-primary hidden group-has-[[data-waiting]]:inline-flex">
+                <x-clipboard
+                    type="button"
+                    data-clipboard-text="{link join $room, locale: null|absoluteUrl}"
+                    data-copied="{_'app.copied'}"
+                    class="clipboard tooltip btn btn-primary hidden group-has-[[data-waiting]]:inline-flex"
+                >
                     {_'game.copyInvite'}
                 </x-clipboard>
-                <x-clipboard type="button" data-clipboard-text="{link join $room, locale: null|absoluteUrl}"
-                             data-copied="{_'app.copied'}"
-                        class="clipboard tooltip link link-hover text-sm opacity-70 group-has-[[data-waiting]]:hidden">
+                <x-clipboard
+                    type="button"
+                    data-clipboard-text="{link join $room, locale: null|absoluteUrl}"
+                    data-copied="{_'app.copied'}"
+                    class="clipboard tooltip link link-hover text-sm opacity-70 group-has-[[data-waiting]]:hidden"
+                >
                     {_'game.copyInvite'}
                 </x-clipboard>
                 {* push-client.js (nette-pwa) hides it while push is off or unsupported *}

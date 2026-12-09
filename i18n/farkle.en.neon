@@ -19,14 +19,14 @@ rulesHint: '''
 die: "Die %number%: %face%"
 turnPoints: "Turn points: %points%"
 openingNeeded: "%points% needed to open your score"
-roll: Roll
-bank: Bank
-computerTurn: "The computer's turn"
-computerBanked: "The computer banks %points%."
-youArefarkled: "Farkle! You lose the turn."
+keepRolling: Keep rolling
+roll: Roll the dice
+bank: Bank and pass
+previousTurn: "%player%'s turn"
+banked: "%player% banks %points%."
 farkled: "Farkle! %player% loses the turn."
 myFarkle: "Farkle! You lose your turn."
-yourTurn: "Your turn: tick the dice to set aside."
+yourTurn: "Your turn: roll the dice and tick those to set aside."
 theirTurn: "%player% is rolling…"
 win: You win!
 lose: You lose.
