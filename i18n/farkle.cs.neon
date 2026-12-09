@@ -1,0 +1,47 @@
+title: "10000"
+description: "Hraj 10000 online, s kamarádem nebo proti počítači."
+inviteDescription: "Jste zváni na partii 10000: otevřete odkaz a hrajte."
+lobbyTitle: 10000 - Lobby
+rules: Pravidla
+rulesHint: '''
+    Hoď 6 kostkami, odlož bodující a pak házej dál, nebo si body zapiš.
+
+    1 = 100
+    5 = 50
+    Trojice = hodnota × 100 (tři jedničky = 1000)
+    Každá další stejná kostka trojici zdvojnásobí
+    Postupka 1-2-3-4-5-6 = 1500
+
+    Žádná bodující kostka: body z tahu propadají.
+    Ke vstupu do hry potřebuješ 500 bodů v jednom tahu.
+    K výhře přesně 10000.
+'''
+die: "Kostka %number%: %face%"
+turnPoints: "Body v tahu: %points%"
+openingNeeded: "ke vstupu do hry je třeba %points%"
+keepRolling: Házet dál
+roll: Hodit kostky
+bank: Zapsat a ukončit
+previousTurn: "Tah: %player%"
+banked: "%player% si zapisuje %points%."
+farkled: "Smůla! %player% přichází o tah."
+myFarkle: "Smůla! Přicházíš o tah."
+yourTurn: "Jsi na tahu: hoď kostkami a označ ty, které chceš odložit."
+theirTurn: "%player% hází…"
+win: "Vyhrál(a) jsi!"
+lose: "Prohrál(a) jsi."
+rematch: Odveta
+spectating: "Hra je plná: jen se díváš."
+soloHint: "Než někdo přijde, hraj proti počítači."
+hasPlayed: "táhl(a)."
+rematchStarted: "spustil(a) odvetu."
+
+unknownMove: Neznámý tah.
+invalidKeep: Neplatný výběr kostek.
+keepNotScoring: Každá odložená kostka musí bodovat.
+keepRequired: Odlož aspoň jednu bodující kostku.
+notOpened: Ke vstupu do hry potřebuješ 500 bodů v jednom tahu.
+notYourTurn: Nejsi na tahu.
+spectator: "Hra je plná: můžeš se jen dívat."
+over: "Hra skončila: spusť odvetu."
+noRematch: Není co začít znovu.

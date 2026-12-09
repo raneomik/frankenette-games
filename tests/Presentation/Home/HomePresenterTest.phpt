@@ -17,5 +17,6 @@ $hrefs = array_map(static fn ($a): string => (string) $a['href'], DomQuery::from
 
 Assert::count(1, array_filter($hrefs, static fn (string $h): bool => str_contains($h, 'rock-paper-scissors')));
 Assert::count(1, array_filter($hrefs, static fn (string $h): bool => str_contains($h, 'tic-tac-toe')));
+Assert::count(1, array_filter($hrefs, static fn (string $h): bool => str_contains($h, 'farkle')));
 Assert::notContains('home.', $html);
 Assert::contains('<title>Mini games | frankenette games</title>', $html);

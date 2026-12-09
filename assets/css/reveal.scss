@@ -1,0 +1,23 @@
+/* steps shown one after another (the computer's turn): hidden, so not clickable, until their animation-delay */
+@keyframes reveal {
+    from {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-0.25rem);
+    }
+    to {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+}
+
+.reveal {
+    animation: reveal 0.3s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        animation-duration: 0s;
+    }
+}

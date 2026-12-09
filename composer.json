@@ -19,7 +19,7 @@
     "nette/assets": "^1.0",
     "nette/bootstrap": "^3.3",
     "nette/caching": "^4.0",
-    "nette/database": "^3.2",
+    "nette/database": "^3.2-dev",
     "nette/di": "^3.2",
     "nette/forms": "^3.3",
     "nette/http": "^3.3",
@@ -29,22 +29,22 @@
     "nette/utils": "^4.0",
     "latte/latte": "^3.0",
     "tracy/tracy": "^2.10",
-    "raneomik/nette-mercure": "dev-main",
+    "raneomik/nette-mercure": "^0.7",
     "navisborealis/wonderwords-php": "^1.4",
     "fakerphp/faker": "^1.24",
     "minishlink/web-push": "^11.0",
     "nyholm/psr7": "^1.8",
-    "raneomik/nette-pwa": "dev-main",
+    "raneomik/nette-pwa": "^0.1",
     "contributte/translation": "^2.0",
-    "raneomik/nette-rate-limiter": "dev-main",
-    "raneomik/nette-frankenphp-runtime": "dev-main"
+    "raneomik/nette-rate-limiter": "^0.1",
+    "raneomik/nette-frankenphp-runtime": "^0.1"
   },
   "require-dev": {
     "nette/tester": "^2.5",
     "phpstan/phpstan-nette": "^2",
     "symplify/easy-coding-standard": "^13.0",
-    "raneomik/tracy-dark-mode": "dev-main",
-    "rector/rector": "dev-main"
+    "raneomik/tracy-dark-mode": "^0.1",
+    "rector/rector": "^2.9"
   },
   "autoload": {
     "psr-4": {
@@ -56,32 +56,10 @@
       "Tests\\": "tests"
     }
   },
-  "minimum-stability": "dev",
+  "minimum-stability": "stable",
   "config": {
     "allow-plugins": {
       "php-http/discovery": true
     }
-  },
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/raneomik/nette-frankenphp-runtime"
-    },
-    {
-      "type": "vcs",
-      "url": "https://github.com/raneomik/nette-mercure"
-    },
-    {
-      "type": "vcs",
-      "url": "https://github.com/raneomik/nette-pwa"
-    },
-    {
-      "type": "vcs",
-      "url": "https://github.com/raneomik/nette-rate-limiter"
-    },
-    {
-      "type": "vcs",
-      "url": "https://github.com/raneomik/tracy-dark-mode"
-    }
-  ]
+  }
 }

@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Model\Game\Farkle\Value;
+
+use App\Model\Game\Engine\Value\Result;
+
+/**
+ * the table as seen by one viewer (player or spectator: from the first seat)
+ */
+final readonly class FarkleView
+{
+    /**
+     * @param list<int> $dice on the table
+     * @param list<int> $farkledDice
+     * @param list<array{dice: list<int>, kept: list<int>}> $previousRolls the previous player's turn, roll by roll
+     * @param list<int|null> $keepPoints points of each selection of the dice, by bit mask (bit i = die i), null: a die does not score; [] when not my turn
+     */
+    public function __construct(
+        public array $dice = [],
+        public int $diceLeft = 6,
+        public int $turnPoints = 0,
+        public bool $myTurn = false,
+        public bool $canRoll = false,
+        public bool $canBank = false,
+        public int $myScore = 0,
+        public int $theirScore = 0,
+        public ?string $myName = null,
+        public ?string $theirName = null, // null: the computer (or nobody yet)
+        public ?string $lastFarkle = null, // username, '' for the computer
+        public bool $myFarkle = false, // the last farkle is the viewer's own: "you lose your turn"
+        public array $farkledDice = [], // the roll that lost the turn
+        public ?Result $outcome = null,
+        public bool $canRematch = false,
+        public bool $solo = false,
+        public bool $spectator = false,
+        public bool $waiting = false,
+        public ?string $previousPlayer = null, // username, '' for the computer
+        public array $previousRolls = [],
+        public ?int $previousBanked = null, // null: the turn was lost
+        public array $keepPoints = [],
+    ) {
+    }
+}

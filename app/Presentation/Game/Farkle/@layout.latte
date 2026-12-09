@@ -1,0 +1,28 @@
+{layout tRoot('@layout.latte')}
+
+{block meta}
+    <meta name="user-id" content="{$user->id}">
+{/block}
+
+{block navbarContent}
+    <div class="navbar-center">
+        <span class="flex items-center gap-2 font-bold text-lg">
+            {include tRoot('_icon/die.svg.latte'), face: 1, size: 'size-5 shrink-0', color: 'text-primary'}
+            {_'farkle.title'|firstUpper}
+            {include tRoot('_icon/die.svg.latte'), face: 5, size: 'size-5 shrink-0', color: 'text-secondary'}
+        </span>
+    </div>
+{/block}
+
+{block turboLink}
+    <div data-turbo-listen="chat">
+        <div id="chat" class="toast toast-end">
+        </div>
+    </div>
+
+    <div data-turbo-listen="player/{$user->id}">
+    </div>
+
+    <div data-turbo-listen="room/{$room}">
+    </div>
+{/block}

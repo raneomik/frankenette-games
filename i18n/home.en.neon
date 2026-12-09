@@ -4,3 +4,4 @@ play: 👊 Play Rock Paper Scissors 🖖
 playTicTacToe: %cross% Play Tic-Tac-Toe %round%
 builtOn: 'Built on %repo%: Nette, FrankenPHP and Mercure'
 addGame: Add your own game ↗
+playFarkle: %one% Play Farkle %five%

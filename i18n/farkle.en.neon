@@ -1,0 +1,47 @@
+title: Farkle
+description: "Play Farkle (10000) online, against a friend or the computer."
+inviteDescription: "You're invited to a game of Farkle: open the link to play."
+lobbyTitle: Farkle - Lobby
+rules: The rules
+rulesHint: '''
+    Roll 6 dice, set the scoring dice aside, then roll again or bank.
+
+    1 = 100
+    5 = 50
+    Three of a kind = face × 100 (three 1s = 1000)
+    Each extra matching die doubles it
+    Straight 1-2-3-4-5-6 = 1500
+
+    No scoring die: the turn's points are lost.
+    You need 500 points in one turn to open your score.
+    Exactly 10000 to win.
+'''
+die: "Die %number%: %face%"
+turnPoints: "Turn points: %points%"
+openingNeeded: "%points% needed to open your score"
+keepRolling: Keep rolling
+roll: Roll the dice
+bank: Bank and pass
+previousTurn: "%player%'s turn"
+banked: "%player% banks %points%."
+farkled: "Farkle! %player% loses the turn."
+myFarkle: "Farkle! You lose your turn."
+yourTurn: "Your turn: roll the dice and tick those to set aside."
+theirTurn: "%player% is rolling…"
+win: You win!
+lose: You lose.
+rematch: Rematch
+spectating: "This game is full: you are watching."
+soloHint: Play against the computer while you wait.
+hasPlayed: has played.
+rematchStarted: started a rematch.
+
+unknownMove: Unknown move.
+invalidKeep: Invalid dice selection.
+keepNotScoring: "Every die you set aside must score."
+keepRequired: Set aside at least one scoring die.
+notOpened: You need 500 points in one turn to open your score.
+notYourTurn: "It's not your turn."
+spectator: "This game is full: you can only watch."
+over: "This game is over: start a rematch."
+noRematch: There is nothing to restart.

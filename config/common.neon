@@ -77,7 +77,7 @@ pwa:
     manifest:
         name: frankenette games
         shortName: minigames
-        description: 'Real-time multiplayer mini games: rock paper scissors, tic-tac-toe'
+        description: 'Real-time multiplayer mini games: rock paper scissors, tic-tac-toe, farkle'
         backgroundColor: '#11161c'
         themeColor: '#11161c'
         icons:  # make pwa-icon

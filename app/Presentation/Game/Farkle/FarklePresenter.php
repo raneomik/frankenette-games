@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Presentation\Game\Farkle;
+
+use App\Model\Game\Engine\Value\Move;
+use App\Model\Game\Farkle\FarkleEngine;
+use App\Model\Game\Farkle\FarkleState;
+use App\Model\Game\Farkle\Value\FarkleView;
+use App\Presentation\Game\TurnBasedGamePresenter;
+use Nette\Application\Attributes\Requires;
+use Raneomik\NetteRateLimiter\Attribute\RateLimit;
+
+/**
+ * @extends TurnBasedGamePresenter<FarkleState, FarkleView>
+ * @property FarkleTemplate $template
+ */
+final class FarklePresenter extends TurnBasedGamePresenter
+{
+    public function __construct(
+        private readonly FarkleEngine $engine,
+    ) {
+        parent::__construct();
+    }
+
+    protected function engine(): FarkleEngine
+    {
+        return $this->engine;
+    }
+
+    /**
+     * signal links for the table: Mercure renders it without a presenter
+     */
+    protected function streamParams(): array
+    {
+        return [
+            'rollUrl' => $this->link('roll!', [
+                'room' => $this->room,
+            ]),
+            'bankUrl' => $this->link('bank!', [
+                'room' => $this->room,
+            ]),
+            'rematchUrl' => $this->link('rematch!', [
+                'room' => $this->room,
+            ]),
+        ];
+    }
+
+    protected function showBoard(object $view): void
+    {
+        $this->template->board = $view;
+    }
+
+    public function renderGame(): void
+    {
+        parent::renderGame();
+
+        $this->template->board ??= $this->view($this->room, (string) $this->me->id);
+        [
+            'rollUrl' => $this->template->rollUrl,
+            'bankUrl' => $this->template->bankUrl,
+            'rematchUrl' => $this->template->rematchUrl,
+        ] = $this->streamParams();
+    }
+
+    #[RateLimit(name: 'play')]
+    #[Requires(methods: 'POST')]
+    public function handleRoll(string $room): void
+    {
+        $this->move($room, new Move('roll', [
+            'keep' => $this->keep(),
+        ]));
+    }
+
+    #[RateLimit(name: 'play')]
+    #[Requires(methods: 'POST')]
+    public function handleBank(string $room): void
+    {
+        $this->move($room, new Move('bank', [
+            'keep' => $this->keep(),
+        ]));
+    }
+
+    /**
+     * keep[] checkboxes from the POST body: digit strings become ints, anything else goes as is and the engine refuses it
+     */
+    private function keep(): mixed
+    {
+        $keep = $this->getHttpRequest()->getPost('keep') ?? [];
+
+        return \is_array($keep)
+            ? array_map(static fn (mixed $index): mixed => \is_string($index) && ctype_digit($index) && 3 > \strlen($index) ? (int) $index : $index, $keep)
+            : $keep;
+    }
+}

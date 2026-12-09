@@ -6,6 +6,7 @@ services:
 	- App\Model\Game\RockPaperScissors\RockPaperScissorsEngine
 	- App\Presentation\Seo\SeoPresenter(indexNowKey: %indexNowKey%, hostWebApp: %hostWebApp%)
 	- App\Model\Game\TicTacToe\TicTacToeEngine
+	- App\Model\Game\Farkle\FarkleEngine
 
 	database.default.connection:
 		setup:
