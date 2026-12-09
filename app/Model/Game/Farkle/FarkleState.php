@@ -154,7 +154,7 @@ final readonly class FarkleState implements State
      */
     public function humans(): array
     {
-        return array_map(static fn (Player $player): string => $player->userId, $this->players);
+        return array_column($this->players, 'userId');
     }
 
     public function username(string $userId): ?string

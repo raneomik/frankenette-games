@@ -27,9 +27,9 @@
                 {_'home.playTicTacToe', [cross => $cross, round => $round]|noescape}
             </a>
 
-            <a n:href=":Game:Farkle:default" class="btn btn-accent sm:col-span-2 w-xs m-auto">
-                {capture $one}{include tRoot('_icon/die.svg.latte'), face: 1, size: 'size-5 shrink-0'}{/capture}
-                {capture $five}{include tRoot('_icon/die.svg.latte'), face: 5, size: 'size-5 shrink-0'}{/capture}
+            <a n:href=":Game:Farkle:default" class="btn btn-primary sm:col-span-2 w-xs m-auto">
+                {capture $one}{include tRoot('_icon/die.svg.latte'), face: 1, size: 'size-5', color: 'text-secondary'}{/capture}
+                {capture $five}{include tRoot('_icon/die.svg.latte'), face: 5, size: 'size-5', color: 'text-secondary'}{/capture}
                 {_'home.playFarkle', [one => $one, five => $five]|noescape}
             </a>
         </div>
