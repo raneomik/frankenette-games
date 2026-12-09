@@ -12,6 +12,10 @@ class GameTemplate extends Nette\Bridges\ApplicationLatte\Template
 {
     public Nette\Security\User $user;
 
+    public string $basePath = '';
+
+    public string $baseUrl = '';
+    
     /**
      * @var list<\stdClass>
      */
