@@ -3,7 +3,7 @@
 
 {var $computer = ('game.computer'|translate)}
 {* every zone keeps its size whatever the state: the table never moves *}
-<div class="card-body items-center gap-4" n:attr="data-waiting: $state->waiting ?: null">
+<div class="card-body items-center gap-4 px-3 sm:px-6" n:attr="data-waiting: $state->waiting ?: null">
     <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
         {* truncate clips (overflow: hidden): it goes inside, else it would hide the tooltip drawn around the box *}
         <span class="min-w-0 cursor-pointer text-right tooltip tooltip-bottom" n:attr="data-tip: $state->myName">
@@ -87,23 +87,24 @@
             </li>
         </ol>
 
-        {var $die = 'grid size-12 sm:size-14 place-items-center rounded-box'}
+        {* sized by the board width, not fixed: 3 per row on phones (2 rows), 6 from sm; flex-wrap + justify-center keeps the remaining dice centred *}
+        {var $die = 'grid aspect-square w-[calc((100%-1.5rem)/3)] sm:w-[calc((100%-2.5rem)/6)] place-items-center rounded-box'}
         {* POST: a roll changes state, a link could be followed by a prefetcher; the two buttons share the dice checkboxes *}
         <form method="post" action="{$rollUrl}"
-              data-naja-history="off" n:class="ajax, 'flex flex-col items-center gap-4', $after ? reveal" n:attr="style: $after"
+              data-naja-history="off" n:class="ajax, 'flex w-full flex-col items-center gap-4', $after ? reveal" n:attr="style: $after"
         >
-            <div class="flex flex-wrap justify-center gap-2">
+            <div class="flex w-full max-w-xs flex-wrap justify-center gap-3 sm:max-w-none sm:gap-2">
                 {foreach $state->dice as $index => $face}
                     {var $label = ('farkle.die'|translate: [number => $index + 1, face => $face])}
                     {if $state->myTurn}
                         <label
                             class="{$die} cursor-pointer transition-colors bg-none hover:bg-base-300 has-checked:bg-primary has-checked:text-primary-content has-focus-visible:outline-primary">
                             <input type="checkbox" name="keep[]" value="{$index}" class="sr-only" aria-label="{$label}">
-                            {include tRoot('_icon/die.svg.latte'), face: $face, size: 'size-10 sm:size-12', color: 'text-current'}
+                            {include tRoot('_icon/die.svg.latte'), face: $face, size: 'size-5/6', color: 'text-current'}
                         </label>
                     {else}
                         <span class="{$die}" role="img" aria-label="{$label}">
-                            {include tRoot('_icon/die.svg.latte'), face: $face, size: 'size-10 sm:size-12 opacity-80'}
+                            {include tRoot('_icon/die.svg.latte'), face: $face, size: 'size-5/6 opacity-80'}
                         </span>
                     {/if}
                 {/foreach}
@@ -111,7 +112,7 @@
             {* Enter submits the first button: Bank when offered, the safe choice *}
             <div n:if="$state->canRoll" class="flex h-12 items-center gap-3">
                 <button n:if="$state->canBank" type="submit" formaction="{$bankUrl}" class="btn btn-primary">{_'farkle.bank'}</button>
-                <button type="submit" n:class="btn, $state->canBank ? 'btn-dash btn-sm' : btn-primary" data-roll>
+                <button type="submit" n:class="btn, $state->canBank ? 'btn-dash btn-sm sm:btn-md' : btn-primary" data-roll>
                     {_($state->canBank ? 'farkle.keepRolling' : 'farkle.roll')}
                 </button>
             </div>

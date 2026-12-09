@@ -22,6 +22,11 @@
     --color-warning-content: #241c00;
     --color-error: #c23a2b;
     --color-error-content: #ffffff;
+    --ink-yellow: #8f6b00;
+    /* daisyUI's light rounds half as much as its night: same shapes in both themes */
+    --radius-selector: 1rem;
+    --radius-field: 0.5rem;
+    --radius-box: 1rem;
 }
 @plugin "daisyui/theme" {
     name: "night";
@@ -46,6 +51,7 @@
     --color-warning-content: #1c1600;
     --color-error: #ff7a6b;
     --color-error-content: #2a0703;
+    --ink-yellow: #ffd83d;
 }
 
 @theme {
@@ -56,6 +62,9 @@ h1, h2, .stat-value { font-family: var(--font-display); letter-spacing: -0.02em;
 
 /* rounded buttons in every theme; inputs and selects keep the theme's --radius-field */
 .btn { --radius-field: 9999px; }
+
+/* yellow ink on the page; on a button the fill behind it is not the base */
+:is(.text-secondary, .text-warning):not(.btn *) { color: var(--ink-yellow); }
 
 /* daisyUI already calms text-rotate, and x-confetti checks the same media query */
 @media (prefers-reduced-motion: reduce) {

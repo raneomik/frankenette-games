@@ -3,8 +3,9 @@
 
 {var $computer = ('game.computer'|translate)}
 {* every zone keeps its size whatever the state (texts, buttons that come and go): the board never moves *}
-{var $box = 'grid size-20 sm:size-24 place-items-center rounded-box bg-base-100 '}
-<div class="card-body items-center gap-4" n:attr="data-waiting: $state->waiting ?: null">
+{* cells follow the board width (up to 20rem), not a fixed size *}
+{var $box = 'grid aspect-square w-full place-items-center rounded-box bg-base-100 '}
+<div class="card-body items-center gap-4 px-3 sm:px-6" n:attr="data-waiting: $state->waiting ?: null">
     <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
         <span class="flex min-w-0 items-center justify-end gap-2">
             <span class="truncate">{$state->xName ?? $computer}</span>
@@ -18,7 +19,7 @@
         </span>
     </h2>
 
-    <div class="grid grid-cols-3 gap-2">
+    <div class="grid w-full max-w-80 grid-cols-3 gap-2">
         {foreach $state->cells as $cell => $symbol}
             {var $label = ('tictactoe.cell'|translate: [row => intdiv($cell, 3) + 1, col => $cell % 3 + 1])}
             {if $symbol === null && $state->myTurn}
