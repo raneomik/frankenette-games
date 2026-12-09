@@ -2,6 +2,9 @@
 <html lang="{locale()}">
 <head>
     <meta charset="utf-8">
+    {* the app's base path (root, or APP_MOUNT_PREFIX under another site): resolves the relative links of the
+       Mercure broadcasts and of the push notifications (GamePresenter::appLink), shared by players of both addresses *}
+    <base href="{$basePath}/">
     <meta name="viewport" content="width=device-width">
     {* blocking on purpose: sets the theme before any paint *}
     <script n:asset="staticJs:theme"></script>
@@ -18,9 +21,9 @@
     {ifset description}<meta name="description" content="{include description|stripHtml|trim}">{/ifset}
     {* one URL per language: tells search engines they are translations of the same page *}
     {block seo}
-        <link rel="canonical" href="{link //this}">
-        <link n:foreach="locales() as $l" rel="alternate" hreflang="{$l}" href="{link //this, locale: $l}">
-        <link rel="alternate" hreflang="x-default" href="{link //this, locale: null}">
+        <link rel="canonical" href="{link //this|canonical}">
+        <link n:foreach="locales() as $l" rel="alternate" hreflang="{$l}" href="{link //this, locale: $l|canonical}">
+        <link rel="alternate" hreflang="x-default" href="{link //this, locale: null|canonical}">
     {/block}
     {* link previews (chat apps, social networks): a shared or invite link shows a title, a text and an image *}
     {block og}
@@ -28,7 +31,7 @@
         <meta property="og:site_name" content="frankenette games">
         <meta property="og:title" content="{ifset title}{include title|stripHtml|trim}{else}frankenette games{/ifset}">
         {ifset description}<meta property="og:description" content="{include description|stripHtml|trim}">{/ifset}
-        <meta property="og:url" content="{link //this}">
+        <meta property="og:url" content="{link //this|canonical}">
         <meta property="og:locale" content="{ogLangForLocale(locale())}">
         <meta n:foreach="locales() as $l" n:if="$l !== locale()" property="og:locale:alternate" content="{ogLangForLocale($l)}">
         <meta property="og:image" content="{asset('img:og')->url}">

@@ -8,6 +8,7 @@ use App\Core\Runner\RunnerType;
 use Contributte\Translation\Translator;
 use Latte\Extension;
 use Latte\Runtime\Html;
+use Nette\Http\IRequest;
 use Nette\Utils\Html as El;
 
 final class LatteExtension extends Extension
@@ -15,10 +16,20 @@ final class LatteExtension extends Extension
 	public function __construct(
 	    private readonly RunnerType $runner,
 	    private readonly Translator $translator,
+	    private readonly IRequest $httpRequest,
+	    private readonly string $canonicalUrl = '',
 	    private readonly string $umamiScriptUrl = '',
 	    private readonly string $umamiWebsiteId = '',
 	) {
     }
+
+	public function getFilters(): array
+	{
+		return [
+		    // {link //this|canonical}: the same URL on the reference address (CANONICAL_URL)
+		    'canonical' => $this->canonical(...),
+		];
+	}
 
 	public function getFunctions(): array
 	{
@@ -39,6 +50,16 @@ final class LatteExtension extends Extension
 		    },
 		];
 	}
+
+    private function canonical(string $url): string
+    {
+        $base = $this->httpRequest->getUrl()->getBaseUrl();
+        if ('' === $this->canonicalUrl || ! str_starts_with($url, $base)) {
+            return $url;
+        }
+
+        return rtrim($this->canonicalUrl, '/') . '/' . substr($url, \strlen($base));
+    }
 
     private function umamiScript(): string|Html
     {

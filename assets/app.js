@@ -13,6 +13,7 @@ import './js/turbo-client';
 import './js/turbo-user-filter';
 import './js/mercure-fixes';
 import './js/push-client';
+import './js/base-urls'; // before naja: relative form URLs of the boards, against <base href>
 
 import naja from 'naja';
 import netteForms from 'nette-forms';
