@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Model\Game\Farkle;
 
 use App\Model\Game\Engine\State;
+use App\Model\Game\Farkle\Value\FarkleTurnLog;
 use App\Model\Game\Room\Value\Player;
 
 final readonly class FarkleState implements State
@@ -17,11 +18,10 @@ final readonly class FarkleState implements State
      * @param list<int> $dice on the table, [] at the start of a turn
      * @param int $diceLeft dice the next roll throws when nothing is on the table
      * @param string|null $lastFarkle userId who just lost their turn
-     * @param list<array{dice: list<int>, kept: list<int>}> $turnRolls the turn in progress, roll by roll
-     * @param array{player: string, rolls: list<array{dice: list<int>, kept: list<int>}>, banked: int|null}|null $previousTurn the last finished turn, shown until the next player's first roll; banked null: the turn was lost
      * @param list<int> $farkledDice the roll that made $lastFarkle lose the turn ([] for a bank over the goal)
      * @param array{points: int, dice: int}|null $pickup the last bank, offered to the player to play until their first roll:
      *     the turn's points and the dice it left (1 to 5: a bank on hot dice offers nothing)
+     * @param FarkleTurnLog $log the turns as played, for the recap only
      */
     public function __construct(
         public array $players,
@@ -34,10 +34,9 @@ final readonly class FarkleState implements State
         public int $diceLeft = 6,
         public ?string $lastFarkle = null,
         public ?string $winner = null,
-        public array $turnRolls = [],
-        public ?array $previousTurn = null,
         public array $farkledDice = [],
         public ?array $pickup = null,
+        public FarkleTurnLog $log = new FarkleTurnLog(),
     ) {
     }
 
@@ -73,6 +72,7 @@ final readonly class FarkleState implements State
     {
         return clone ($this, [
             'turnPoints' => $this->pickup['points'] ?? 0,
+            'log' => $this->log->pickedUp($this->pickup),
         ]);
     }
 
@@ -196,44 +196,20 @@ final readonly class FarkleState implements State
     }
 
     /**
-     * records the move for the recap: the turn in progress, then, once it ends, the previous turn
+     * records the move in the log: the turn in progress, then, once it ends, the finished turn
      * @param list<int> $kept
      * @param list<int>|null $dice null for a bank
      */
     public function withTurnRecord(self $before, string $playerId, array $kept, ?array $dice): self
     {
-        $rolls = $before->turnRolls;
-        $last = array_pop($rolls);
-        if (null !== $last) {
-            $rolls[] = [
-                'dice' => $last['dice'],
-                'kept' => $kept,
-            ];
+        $log = $this->log->played($kept, $dice);
+        if ($this->current() !== $playerId || $this->isOver()) {
+            $banked = $this->score($playerId) - $before->score($playerId);
+            $log = $log->closed($playerId, 0 < $banked ? $banked : null);
         }
-
-        if (null !== $dice) {
-            $rolls[] = [
-                'dice' => $dice,
-                'kept' => [],
-            ];
-        }
-
-        if ($this->current() === $playerId && ! $this->isOver()) {
-            return clone ($this, [
-                'turnRolls' => $rolls,
-                'previousTurn' => [] === $before->turnRolls ? null : $this->previousTurn,
-            ]);
-        }
-
-        $banked = $this->score($playerId) - $before->score($playerId);
 
         return clone ($this, [
-            'turnRolls' => [],
-            'previousTurn' => [
-                'player' => $playerId,
-                'rolls' => $rolls,
-                'banked' => 0 < $banked ? $banked : null,
-            ],
+            'log' => $log,
         ]);
     }
 

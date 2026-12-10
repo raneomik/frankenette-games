@@ -121,8 +121,7 @@ final readonly class FarkleEngine implements GameEngine
         $me = $seated ? $viewerId : (string) $seats[0];
         $opponent = $seats[0] === $me ? $seats[1] : $seats[0];
         $myTurn = $seated && $this->mayMove($state, $viewerId);
-        // the one who played the turn saw it live
-        $previous = $viewerId === ($state->previousTurn['player'] ?? null) ? null : $state->previousTurn;
+        $previous = $state->log->previousFor($viewerId);
         // offered at the start of my turn only: my first roll, a take-over or not, ends it
         $pickup = $myTurn && [] === $state->dice ? $state->pickup : null;
 
@@ -145,13 +144,15 @@ final readonly class FarkleEngine implements GameEngine
             solo: self::Computer === $opponent,
             spectator: ! $seated,
             waiting: [] === array_diff($state->humans(), [$viewerId]),
-            previousPlayer: null === $previous ? null : ($state->username($previous['player']) ?? ''),
-            previousRolls: $previous['rolls'] ?? [],
-            previousBanked: $previous['banked'] ?? null,
+            previousPlayer: null === $previous ? null : ($state->username($previous->player) ?? ''),
+            previousRolls: $previous->rolls ?? [],
+            previousBanked: $previous?->banked,
             keepPoints: $myTurn ? $this->keepPoints($state->dice) : [],
             canPickup: null !== $pickup,
             pickupPoints: $pickup['points'] ?? 0,
             pickupDice: $pickup['dice'] ?? 0,
+            previousPickup: $previous?->pickup['points'] ?? null,
+            previousPickupDice: $previous?->pickup['dice'] ?? 0,
         );
     }
 

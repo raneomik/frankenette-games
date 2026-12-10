@@ -499,3 +499,31 @@ test('solo: the computer takes over a bank worth it', function (): void {
     Assert::true($events[2]->payload['pickup'] ?? false); // 3 dice left: worth it
     Assert::count(3, $events[2]->payload['dice']);
 });
+
+test('the recap of a turn taken over says so: the points taken, then the rolls, then what came of it', function (): void {
+    $engine = engine();
+    $taken = folded($engine, [
+        rolled('a', [], [1, 1, 1, 2, 3, 4]),
+        banked('a', [0, 1, 2]),
+        ['b', 'rolled', ['kept' => [], 'dice' => [5, 2, 3], 'pickup' => true]],
+    ]);
+
+    $banked = $engine->apply($taken, new Event('banked', 'b', ['kept' => [0]]));
+    $alice = $engine->view($banked, 'a');
+    Assert::same('Bob', $alice->previousPlayer);
+    Assert::same(1000, $alice->previousPickup);
+    Assert::same(3, $alice->previousPickupDice);
+    Assert::same([['dice' => [5, 2, 3], 'kept' => [0]]], $alice->previousRolls);
+    Assert::same(1050, $alice->previousBanked); // the points taken over included
+
+    $offered = folded($engine, [rolled('a', [], [1, 1, 1, 2, 3, 4]), banked('a', [0, 1, 2])]);
+    $lost = $engine->apply($offered, new Event('rolled', 'b', ['kept' => [], 'dice' => [2, 3, 4], 'pickup' => true]));
+    $recap = $engine->view($lost, 'a');
+    Assert::same(1000, $recap->previousPickup);
+    Assert::null($recap->previousBanked); // lost, the points taken over with it
+
+    $next = $engine->apply($lost, new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
+    Assert::null($engine->view($next, 'b')->previousPickup); // Alice's turn in progress: no recap
+
+    Assert::null($engine->view($offered, 'b')->previousPickup); // Alice's own turn was an ordinary one
+});

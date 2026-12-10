@@ -44,6 +44,8 @@ final readonly class FarkleView implements TurnView
         public bool $canPickup = false, // my turn starts and the previous bank left dice: roll them, its points first
         public int $pickupPoints = 0,
         public int $pickupDice = 0,
+        public ?int $previousPickup = null, // the previous turn started by taking over a bank: its points
+        public int $previousPickupDice = 0,
     ) {
     }
 }

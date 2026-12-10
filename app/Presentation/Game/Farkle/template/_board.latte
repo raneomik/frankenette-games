@@ -62,6 +62,10 @@
         {var $after = $pace > 0 ? 'animation-delay: ' . round(($steps + 1) * $pace, 2) . 's' : null}
 
         <ol n:if="$steps > 0" class="flex flex-col items-center gap-1" aria-label="{_'farkle.previousTurn', [player => $who]}">
+            {* the turn started on the bank before it: shown first, the rolls then follow at their pace *}
+            <li n:if="$state->previousPickup !== null" class="reveal text-sm opacity-80">
+                {_'farkle.pickedUp', [player => $who, points => $state->previousPickup, dice => $state->previousPickupDice]}
+            </li>
             <li n:foreach="$state->previousRolls as $i => $roll"
                     class="reveal flex gap-1" n:attr="style: 'animation-delay: ' . round($i * $pace, 2) . 's'"
             >
@@ -79,8 +83,12 @@
                 {/foreach}
             </li>
             <li class="reveal font-semibold my-3" n:attr="style: 'animation-delay: ' . round($steps * $pace, 2) . 's'">
-                {if $state->previousBanked !== null}
+                {if $state->previousBanked !== null && $state->previousPickup !== null}
+                    {_'farkle.bankedWithPickup', [player => $who, points => $state->previousBanked, pickup => $state->previousPickup]}
+                {elseif $state->previousBanked !== null}
                     {_'farkle.banked', [player => $who, points => $state->previousBanked]}
+                {elseif $state->previousPickup !== null}
+                    {_'farkle.farkledPickup', [player => $who, pickup => $state->previousPickup]}
                 {else}
                     {_'farkle.farkled', [player => $who]}
                 {/if}
