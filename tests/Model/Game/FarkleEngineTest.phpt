@@ -165,7 +165,7 @@ test('a bank adds the turn to the score and passes the turn', function (): void 
     Assert::same([], $bob->dice);
 });
 
-test('banking under 500 before opening is refused', function (): void {
+test('banking under 1000 before opening is refused', function (): void {
     $engine = engine();
     [$gamePlay, $store] = room(Duo);
     $store->append('r1', new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6], 'seats' => ['a', 'b']]));
@@ -278,7 +278,7 @@ test('solo: the computer plays its whole turn, the turn comes back', function ()
             Assert::true($alice->solo);
             $keep = [] === $alice->dice ? [] : FarkleScore::scoringIndices($alice->dice);
             $points = $alice->turnPoints + (FarkleScore::points(array_map(fn (int $i): int => $alice->dice[$i], $keep)) ?? 0);
-            $move = [] !== $keep && ($alice->myScore > 0 || $points >= 500) ? bank($keep) : roll($keep);
+            $move = [] !== $keep && ($alice->myScore > 0 || $points >= FarkleEngine::OpeningPoints) ? bank($keep) : roll($keep);
             $gamePlay->play($engine, 'r1', 'a', $move);
         }
         Assert::contains(FarkleEngine::Computer, array_map(fn (Event $event) => $event->playerId, $store->load('r1')));

@@ -105,7 +105,7 @@ test('bank is the main button once dice are on the table, roll stays discreet', 
     $dom = DomQuery::fromHtml($board);
     Assert::contains('btn-primary', (string) $dom->find('button[formaction]')[0]['class']);
     Assert::notContains('btn-primary', (string) $dom->find('button[data-roll]')[0]['class']);
-    Assert::same('500', (string) $dom->find('x-farkle-keep')[0]['data-min-bank']); // score not opened yet
+    Assert::same('1000', (string) $dom->find('x-farkle-keep')[0]['data-min-bank']); // score not opened yet
     Assert::false(isset($dom->find('[data-counter]')[0]['hidden'])); // dice on the table: the turn counter shows
     Assert::count(64, json_decode((string) $dom->find('x-farkle-keep')[0]['data-points'], flags: JSON_THROW_ON_ERROR)); // one per selection of 6 dice
 });

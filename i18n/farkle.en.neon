@@ -11,9 +11,10 @@ rulesHint: '''
     Three of a kind = face × 100 (three 1s = 1000)
     Each extra matching die doubles it
     Straight 1-2-3-4-5-6 = 1500
+    Three pairs = 600
 
     No scoring die: the turn's points are lost.
-    You need 500 points in one turn to open your score.
+    You need 1000 points in one turn to open your score.
     Exactly 10000 to win.
 '''
 die: "Die %number%: %face%"
@@ -40,7 +41,7 @@ unknownMove: Unknown move.
 invalidKeep: Invalid dice selection.
 keepNotScoring: "Every die you set aside must score."
 keepRequired: Set aside at least one scoring die.
-notOpened: You need 500 points in one turn to open your score.
+notOpened: You need 1000 points in one turn to open your score.
 notYourTurn: "It's not your turn."
 spectator: "This game is full: you can only watch."
 over: "This game is over: start a rematch."

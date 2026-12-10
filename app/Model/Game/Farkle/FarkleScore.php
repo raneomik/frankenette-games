@@ -6,11 +6,13 @@ namespace App\Model\Game\Farkle;
 
 /**
  * the scoring rules: 1 = 100, 5 = 50, three of a kind = face × 100 (three 1s = 1000), doubled by each die past three
- * (four 4s = 800, five = 1600, six = 3200), straight 1-6 = 1500
+ * (four 4s = 800, five = 1600, six = 3200), straight 1-6 = 1500, three pairs = 600 (three different faces, two each)
  */
 final class FarkleScore
 {
     public const int Straight = 1500;
+
+    public const int ThreePairs = 600;
 
     /**
      * @param list<int> $dice
@@ -27,7 +29,7 @@ final class FarkleScore
      */
     public static function scoringIndices(array $dice): array
     {
-        if (self::isStraight($dice)) {
+        if (self::isStraight($dice) || self::isThreePairs($dice)) {
             return array_keys($dice);
         }
 
@@ -59,6 +61,10 @@ final class FarkleScore
             return self::Straight;
         }
 
+        if (self::isThreePairs($dice)) {
+            return self::ThreePairs;
+        }
+
         $points = 0;
         foreach (self::byFace($dice) as $face => $at) {
             $count = \count($at);
@@ -83,6 +89,17 @@ final class FarkleScore
         sort($sorted);
 
         return [1, 2, 3, 4, 5, 6] === $sorted;
+    }
+
+    /**
+     * three different faces, two dice each (four of a kind and a pair is not three pairs)
+     * @param list<int> $dice
+     */
+    private static function isThreePairs(array $dice): bool
+    {
+        $counts = array_map(\count(...), self::byFace($dice));
+
+        return 6 === \count($dice) && 3 === \count($counts) && [2] === array_values(array_unique($counts));
     }
 
     /**

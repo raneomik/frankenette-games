@@ -11,9 +11,10 @@ rulesHint: '''
     Trojice = hodnota × 100 (tři jedničky = 1000)
     Každá další stejná kostka trojici zdvojnásobí
     Postupka 1-2-3-4-5-6 = 1500
+    Tři dvojice = 600
 
     Žádná bodující kostka: body z tahu propadají.
-    Ke vstupu do hry potřebuješ 500 bodů v jednom tahu.
+    Ke vstupu do hry potřebuješ 1000 bodů v jednom tahu.
     K výhře přesně 10000.
 '''
 die: "Kostka %number%: %face%"
@@ -40,7 +41,7 @@ unknownMove: Neznámý tah.
 invalidKeep: Neplatný výběr kostek.
 keepNotScoring: Každá odložená kostka musí bodovat.
 keepRequired: Odlož aspoň jednu bodující kostku.
-notOpened: Ke vstupu do hry potřebuješ 500 bodů v jednom tahu.
+notOpened: Ke vstupu do hry potřebuješ 1000 bodů v jednom tahu.
 notYourTurn: Nejsi na tahu.
 spectator: "Hra je plná: můžeš se jen dívat."
 over: "Hra skončila: spusť odvetu."

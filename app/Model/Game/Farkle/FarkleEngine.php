@@ -27,7 +27,7 @@ final readonly class FarkleEngine implements GameEngine
 
     public const int Goal = 10000;
 
-    public const int OpeningPoints = 500;
+    public const int OpeningPoints = 1000;
 
     public const int ComputerBanksAt = 300;
 
