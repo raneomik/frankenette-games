@@ -17,4 +17,10 @@ joined: 'se připojil(a).'
 playerJoined: '%username% se připojil(a) do místnosti'
 notification: 'Tvůj soupeř je tu, zahrajte si!'
 left: je pryč.
+nudge: "📳 Šťouchnout"
+nudgeSent: Šťouchnutí odesláno.
+noNudge: Teď není koho šťouchnout.
+nudgedYou: "tě šťouchá: jsi na tahu!"
+nudgeTitle: "Šťouch! %username% na tebe čeká"
+nudgeBody: Jsi na tahu.
 roomGone: "Tato hra už neexistuje: začni novou nebo se přidej k čekajícímu hráči."

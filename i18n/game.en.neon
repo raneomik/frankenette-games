@@ -17,4 +17,10 @@ joined: joined.
 playerJoined: %username% joined your room
 notification: 'Your opponent is here, time to play!'
 left: left.
+nudge: "📳 Nudge"
+nudgeSent: Nudge sent.
+noNudge: Nobody to nudge right now.
+nudgedYou: "nudges you: your turn!"
+nudgeTitle: "Nudge! %username% is waiting for you"
+nudgeBody: It's your turn.
 roomGone: "This game no longer exists: start a new one or join a waiting player."

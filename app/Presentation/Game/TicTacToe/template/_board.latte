@@ -1,5 +1,5 @@
 {* rendered by the page and by Mercure (played/joined/left streams): links come as parameters, no presenter here *}
-{parameters App\Model\Game\TicTacToe\Value\TicTacToeView $state, array $markUrls, string $rematchUrl}
+{parameters App\Model\Game\TicTacToe\Value\TicTacToeView $state, array $markUrls, string $rematchUrl, string $nudgeUrl}
 
 {var $computer = ('game.computer'|translate)}
 {* every zone keeps its size whatever the state (texts, buttons that come and go): the board never moves *}
@@ -68,5 +68,9 @@
             <button type="submit" class="btn btn-primary">{_'tictactoe.rematch'}</button>
         </form>
         <p n:elseif="$state->solo && !$state->spectator" class="text-center text-sm opacity-60">{_'tictactoe.soloHint'}</p>
+        {* the opponent takes their time: a wizz *}
+        <div n:elseif="!$state->myTurn && !$state->spectator && !$state->waiting && $state->outcome === null" class="contents">
+            {include tRoot('Game/template/_nudge.latte'), state: $state, nudgeUrl: $nudgeUrl}
+        </div>
     </div>
 </div>

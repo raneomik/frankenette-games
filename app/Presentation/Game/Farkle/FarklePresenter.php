@@ -47,6 +47,9 @@ final class FarklePresenter extends TurnBasedGamePresenter
             'rematchUrl' => $this->link('rematch!', [
                 'room' => $this->room,
             ]),
+            'nudgeUrl' => $this->link('nudge!', [
+                'room' => $this->room,
+            ]),
         ];
     }
 
@@ -65,6 +68,7 @@ final class FarklePresenter extends TurnBasedGamePresenter
             'bankUrl' => $this->template->bankUrl,
             'pickupUrl' => $this->template->pickupUrl,
             'rematchUrl' => $this->template->rematchUrl,
+            'nudgeUrl' => $this->template->nudgeUrl,
         ] = $this->streamParams();
     }
 

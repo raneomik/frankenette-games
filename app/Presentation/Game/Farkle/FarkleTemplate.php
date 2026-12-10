@@ -19,4 +19,6 @@ final class FarkleTemplate extends GameTemplate
     public string $pickupUrl = '';
 
     public string $rematchUrl = '';
+
+    public string $nudgeUrl = '';
 }

@@ -1,5 +1,5 @@
 {* rendered by the page and by Mercure (played/joined/left streams): links come as parameters, no presenter here *}
-{parameters App\Model\Game\Farkle\Value\FarkleView $state, string $rollUrl, string $bankUrl, string $pickupUrl, string $rematchUrl}
+{parameters App\Model\Game\Farkle\Value\FarkleView $state, string $rollUrl, string $bankUrl, string $pickupUrl, string $rematchUrl, string $nudgeUrl}
 
 {var $computer = ('game.computer'|translate)}
 {* every zone keeps its size whatever the state: the table never moves *}
@@ -145,5 +145,9 @@
             <button type="submit" class="btn btn-primary">{_'farkle.rematch'}</button>
         </form>
         <p n:elseif="$state->solo && !$state->spectator" class="text-center text-sm opacity-60">{_'farkle.soloHint'}</p>
+        {* the opponent takes their time: a wizz *}
+        <div n:elseif="!$state->myTurn && !$state->spectator && !$state->waiting && $state->outcome === null" class="contents">
+            {include tRoot('Game/template/_nudge.latte'), state: $state, nudgeUrl: $nudgeUrl}
+        </div>
     </div>
 </div>

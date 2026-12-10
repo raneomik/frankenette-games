@@ -1,0 +1,7 @@
+{* the opponent's turn: the wizz button shows after TurnBasedGamePresenter::NudgeAfter seconds (.reveal stays hidden,
+   so not clickable, until its delay); the board is rendered again on every move, which restarts the wait *}
+{parameters App\Model\Game\Engine\Value\TurnView $state, string $nudgeUrl}
+<form method="post" action="{$nudgeUrl}" data-naja-history="off" class="ajax reveal"
+      style="animation-delay: {App\Presentation\Game\TurnBasedGamePresenter::NudgeAfter}s">
+    <button type="submit" class="btn btn-ghost btn-sm">{_'game.nudge'}</button>
+</form>

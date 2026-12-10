@@ -10,7 +10,7 @@
     <div class="mx-auto w-full max-w-lg" data-leave-url="{link leave!, $room, $pageId}">
         <section class="group card stitched min-w-0 bg-base-200">
             <div n:snippet="board">
-                {include 'template/_board.latte', state: $board, rollUrl: $rollUrl, bankUrl: $bankUrl, pickupUrl: $pickupUrl, rematchUrl: $rematchUrl}
+                {include 'template/_board.latte', state: $board, rollUrl: $rollUrl, bankUrl: $bankUrl, pickupUrl: $pickupUrl, rematchUrl: $rematchUrl, nudgeUrl: $nudgeUrl}
             </div>
             {* outside the snippet: Mercure streams render _board from the receiver's side (no page link);
                the invite link is the main button while the board says [data-waiting], then a discreet link *}

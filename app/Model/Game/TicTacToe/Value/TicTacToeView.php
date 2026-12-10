@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Model\Game\TicTacToe\Value;
 
 use App\Model\Game\Engine\Value\Result;
+use App\Model\Game\Engine\Value\TurnView;
 
 /**
  * the board as seen by one viewer (player or spectator)
  */
-final readonly class TicTacToeView
+final readonly class TicTacToeView implements TurnView
 {
     /**
      * @param list<'X'|'O'|null> $cells

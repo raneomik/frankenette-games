@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Model\Game\Farkle\Value;
 
 use App\Model\Game\Engine\Value\Result;
+use App\Model\Game\Engine\Value\TurnView;
 
 /**
  * the table as seen by one viewer (player or spectator: from the first seat)
  */
-final readonly class FarkleView
+final readonly class FarkleView implements TurnView
 {
     /**
      * @param list<int> $dice on the table

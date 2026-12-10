@@ -42,6 +42,9 @@ final class TicTacToePresenter extends TurnBasedGamePresenter
             'rematchUrl' => $this->link('rematch!', [
                 'room' => $this->room,
             ]),
+            'nudgeUrl' => $this->link('nudge!', [
+                'room' => $this->room,
+            ]),
         ];
     }
 
@@ -55,7 +58,11 @@ final class TicTacToePresenter extends TurnBasedGamePresenter
         parent::renderGame();
 
         $this->template->board ??= $this->view($this->room, (string) $this->me->id);
-        ['markUrls' => $this->template->markUrls, 'rematchUrl' => $this->template->rematchUrl] = $this->streamParams();
+        [
+            'markUrls' => $this->template->markUrls,
+            'rematchUrl' => $this->template->rematchUrl,
+            'nudgeUrl' => $this->template->nudgeUrl,
+        ] = $this->streamParams();
     }
 
     #[RateLimit(name: 'play')]

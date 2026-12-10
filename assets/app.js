@@ -4,6 +4,7 @@ import '@fontsource-variable/bricolage-grotesque'; // headings (--font-display)
 import './js/components/xtoast';
 import './js/components/xcarousel';
 import './js/components/xconfetti';
+import './js/components/xwizz';
 import './js/components/xtheme-switch';
 import './js/components/xclipboard';
 import './js/components/xfarkle-keep';

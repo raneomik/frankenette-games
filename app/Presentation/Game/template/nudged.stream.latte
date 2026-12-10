@@ -1,0 +1,4 @@
+{* a wizz from the opponent, on the receiver's own topic: a toast, and the page shakes (x-wizz) *}
+<turbo-stream action="append" target="snippet--toasts">
+    <template>{capture $message}<b>{$player}</b> {_'game.nudgedYou'}{/capture}{include tRoot('_toast.latte'), type: 'warning', message: $message}<x-wizz></x-wizz></template>
+</turbo-stream>

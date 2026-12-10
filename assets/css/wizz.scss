@@ -1,0 +1,10 @@
+/* a wizz received (<x-wizz>): the page shakes, MSN style */
+@keyframes wizz {
+    0%, 100% { transform: none; }
+    10%, 50%, 90% { transform: translate(-6px, 2px); }
+    30%, 70% { transform: translate(6px, -2px); }
+}
+
+.wizz {
+    animation: wizz 0.5s ease-in-out;
+}

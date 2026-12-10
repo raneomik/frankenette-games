@@ -111,6 +111,12 @@ rateLimiter:
             limit: 10
             interval: 1 minute
 
+        # the wizz (TurnBasedGamePresenter::handleNudge): one per NudgeAfter seconds
+        nudge:
+            policy: fixed_window
+            limit: 1
+            interval: 20 seconds
+
 assets:
     mapping:
         default:

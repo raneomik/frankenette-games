@@ -150,3 +150,35 @@ test('rematch! before the end: refused with a toast', function (): void {
     Assert::null($rematch->exception);
     Assert::contains('There is nothing to restart.', html_entity_decode($rematch->snippets()['snippet--toasts'] ?? '', ENT_QUOTES));
 });
+
+test('duo: a wizz reaches the player whose turn it is, never the one to play', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+    $b = player('b', 'Bob');
+    $b->request('game', ['room' => $room]);
+    $a->signal('mark', ['room' => $room, 'cell' => 4]); // Bob's turn
+
+    $nudge = $a->signal('nudge', ['room' => $room]);
+    Assert::null($nudge->exception);
+    $nudged = sent($nudge, 'nudged.stream.latte');
+    Assert::count(1, $nudged);
+    Assert::same('player/b', $nudged[0]['topic']);
+    Assert::same('Alice', $nudged[0]['params']['player']);
+
+    $mine = $b->signal('nudge', ['room' => $room]); // Bob's own turn: nobody to wizz
+    Assert::null($mine->exception);
+    Assert::same([], sent($mine, 'nudged.stream.latte'));
+});
+
+test('the wizz button waits on the opponent turn, not on mine', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+    $b = player('b', 'Bob');
+    $b->request('game', ['room' => $room]);
+    $a->signal('mark', ['room' => $room, 'cell' => 4]);
+
+    Assert::contains('do=nudge', $a->request('game', ['room' => $room])->html());
+    Assert::notContains('do=nudge', $b->request('game', ['room' => $room])->html());
+});

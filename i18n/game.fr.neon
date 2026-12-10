@@ -17,4 +17,10 @@ joined: a rejoint la partie.
 playerJoined: %username% a rejoint ta partie
 notification: "Ton adversaire est là, bonne partie\u202F!"
 left: est parti.
+nudge: "📳 Wizz"
+nudgeSent: Wizz envoyé.
+noNudge: Personne à wizzer pour l'instant.
+nudgedYou: "t'envoie un wizz\u202F: à toi de jouer\u202F!"
+nudgeTitle: "Wizz\u202F! %username% t'attend"
+nudgeBody: C'est à toi de jouer.
 roomGone: "Cette partie n'existe plus\u202F: lancez-en une nouvelle ou rejoignez un joueur en attente."

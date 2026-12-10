@@ -18,4 +18,6 @@ final class TicTacToeTemplate extends GameTemplate
     public array $markUrls = [];
 
     public string $rematchUrl = '';
+
+    public string $nudgeUrl = '';
 }

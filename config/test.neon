@@ -13,3 +13,5 @@ rateLimiter:
     limiters:
         new-room:
             limit: 1000
+        nudge:  # two players wizz each other from the same address within a test
+            limit: 1000
