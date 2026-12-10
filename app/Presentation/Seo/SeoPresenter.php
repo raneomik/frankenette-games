@@ -22,7 +22,6 @@ final class SeoPresenter extends Nette\Application\UI\Presenter
     public function __construct(
         private readonly Translator $translator,
         private readonly string $indexNowKey = '',
-        private readonly string $hostWebApp = '',
     ) {
         parent::__construct();
     }
@@ -39,22 +38,6 @@ final class SeoPresenter extends Nette\Application\UI\Presenter
 
         $this->getHttpResponse()->setContentType('text/plain', 'utf-8');
         $this->sendResponse(new TextResponse($key));
-    }
-
-    /**
-     * confirms the scope_extensions of the host PWA's manifest: its id as key, every page of this origin in scope
-     */
-    public function actionWebAppOriginAssociation(): void
-    {
-        if ('' === $this->hostWebApp) {
-            $this->error();
-        }
-
-        $this->sendJson([
-            $this->hostWebApp => [
-                'scope' => '/',
-            ],
-        ]);
     }
 
     public function renderSitemap(): void

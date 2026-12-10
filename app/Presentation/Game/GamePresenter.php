@@ -116,21 +116,6 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
     }
 
     /**
-     * A link below the app's base path, without it: for what one request sends to every player of a room
-     * (Mercure broadcasts, push notifications). They may reach the app at different base paths (own domain,
-     * APP_MOUNT_PREFIX of another site): each side resolves it against its own <base href> (or service worker).
-     *
-     * @param array<string, mixed> $args
-     */
-    protected function appLink(string $destination, array $args = []): string
-    {
-        $link = $this->link($destination, $args);
-        $basePath = $this->getHttpRequest()->getUrl()->getBasePath();
-
-        return str_starts_with($link, $basePath) ? substr($link, \strlen($basePath)) : $link;
-    }
-
-    /**
      * game-specific parameters added to the joined/played streams
      * @return array<string, mixed>
      */
@@ -322,8 +307,7 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
                         'game.notification',
                         locale: $locale,
                     ),
-                    // relative: the service worker resolves it on the address the player subscribed from
-                    $this->appLink('join', [
+                    $this->link('//join', [
                         'room' => $room,
                         'locale' => null,
                     ]),

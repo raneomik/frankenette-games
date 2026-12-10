@@ -43,18 +43,10 @@ services:
       caddy.reverse_proxy.lb_try_duration: 10s
       caddy.reverse_proxy.health_uri: /health
       caddy.reverse_proxy.health_interval: 10s
-      # the mount prefix is the edge's to announce, never the client's (Bootstrap::applyMountPrefix)
-      caddy.reverse_proxy.header_up: -X-Forwarded-Prefix
       # edge headers: HSTS (here only, not on localhost) and no "Server: Caddy" from the edge either
       # (deletions are deferred by Caddy: they apply to the proxied response too)
       caddy.header.Strict-Transport-Security: '"max-age=31536000; includeSubDomains"'
       caddy.header.-Server: ""
-      # also reachable under a path of another site (APP_MOUNT_PREFIX in app.env, same value): that site's
-      # container declares the same host, Caddy merges both into one site; the path is stripped and announced
-      caddy_1: ${PARENT_HOST:-none}
-      caddy_1.handle_path: /games/*
-      caddy_1.handle_path.reverse_proxy: "{{upstreams 80}}"
-      caddy_1.handle_path.reverse_proxy.header_up: X-Forwarded-Prefix /games
 
   # Continuous replication of the database to an external storage: point-in-time restore
   # over 7 days (litestream.yml). Outside the rollout: a single instance, never two.

@@ -61,12 +61,6 @@
 
     vulcain
 
-    # X-Forwarded-Prefix (app mounted under a path of another site, Bootstrap::applyMountPrefix): only from a proxy
-    # on the private network. remote_ip is the peer of the connection, not the client IP that trusted_proxies
-    # resolves (and that PHP gets as REMOTE_ADDR)
-    @foreignPrefix not remote_ip private_ranges
-    request_header @foreignPrefix -X-Forwarded-Prefix
-
 	{$CADDY_SERVER_EXTRA_DIRECTIVES}
 
     @phpRoute {

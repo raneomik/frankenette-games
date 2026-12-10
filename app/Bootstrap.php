@@ -39,42 +39,7 @@ final readonly class Bootstrap implements ApplicationBootstrap
 
     public function createContainer(): Container
     {
-        $this->applyMountPrefix();
-
         return $this->configurator->createContainer();
-    }
-
-    /**
-     * The app is reachable on its own domain AND under a path of another site (APP_MOUNT_PREFIX, e.g. "/games"):
-     * the edge proxy strips that path (Caddy handle_path) and announces it in X-Forwarded-Prefix. Put back here,
-     * per request, before Nette reads the URL: links, assets, the Mercure hub, the PWA routes and the cookies
-     * then get it (basePath /games/); a request without the header, on the own domain, stays at the root.
-     * Trusted for that exact value only, and the header only ever comes from the edge: its own-domain route deletes
-     * it, its mount route sets it, and the container's Caddy drops it from any peer outside the private network
-     * (.docker/frankenphp/Caddyfile). No REMOTE_ADDR check here: Caddy's trusted_proxies makes it the visitor's IP.
-     */
-    private function applyMountPrefix(): void
-    {
-        $prefix = $this->mountPrefix();
-        $this->configurator->addDynamicParameters([
-            'cookiePath' => $prefix . '/',
-        ]);
-
-        if ('' === $prefix) {
-            return;
-        }
-
-        $_SERVER['REQUEST_URI'] = $prefix . ($_SERVER['REQUEST_URI'] ?? '/');
-        // Nette\Http\RequestFactory takes the basePath from the script's directory
-        $_SERVER['SCRIPT_NAME'] = $prefix . '/index.php';
-    }
-
-    private function mountPrefix(): string
-    {
-        $prefix = rtrim((string) getenv('APP_MOUNT_PREFIX'), '/');
-        $sent = rtrim((string) ($_SERVER['HTTP_X_FORWARDED_PREFIX'] ?? ''), '/');
-
-        return '' !== $prefix && $sent === $prefix ? $prefix : '';
     }
 
     /**
@@ -134,14 +99,8 @@ final readonly class Bootstrap implements ApplicationBootstrap
                 'mercureJwtSecret' => (string) getenv('MERCURE_JWT_SECRET'),
                 // e.g. "172.16.0.0/12": reverse proxy network, for an https:// baseUrl
                 'trustedProxies' => $this->listFromEnv('TRUSTED_PROXIES'),
-                // cookie path, set per request (applyMountPrefix): under another site's path, the session and
-                // locale cookies must not collide with that site's own (same names, same origin)
-                'cookiePath' => '/',
-                // e.g. https://minigames.raneomik.fr: the reference address for canonical, hreflang, og:url and
-                // the sitemap when the app is reachable at two addresses (APP_MOUNT_PREFIX); empty = the current one
-                'canonicalUrl' => (string) getenv('CANONICAL_URL'),
-                // the only issuer the hub accepts (Caddyfile "issuer"): the JWT claims are pinned to it, else they
-                // follow the hub URL of the request, which under APP_MOUNT_PREFIX is another site's host (rejected)
+                // the only issuer the hub accepts (Caddyfile "issuer"): the JWT claims are pinned to it, rather
+                // than derived from the hub URL of each request
                 ...$this->mercureClaims((string) getenv('MERCURE_ISSUER')),
                 // Web Push (pwa: push, config/common.neon), off while empty: generate a pair with
                 // php -r 'require "vendor/autoload.php"; print_r(Minishlink\WebPush\VAPID::createVapidKeys());'
@@ -149,8 +108,6 @@ final readonly class Bootstrap implements ApplicationBootstrap
                 'vapidPrivateKey' => (string) getenv('VAPID_PRIVATE_KEY'),
                 // IndexNow (Bing, Seznam, Yandex...): served as /<key>.txt, empty = off
                 'indexNowKey' => (string) getenv('INDEXNOW_KEY'),
-                // installed PWA (its manifest id) opening these pages in its window (scope_extensions), empty = off
-                'hostWebApp' => (string) getenv('HOST_WEB_APP'),
                 // Umami (audience measurement without cookies): both empty = no tracker, e.g. in dev
                 'umamiScriptUrl' => (string) getenv('UMAMI_SCRIPT_URL'),
                 'umamiWebsiteId' => (string) getenv('UMAMI_WEBSITE_ID'),

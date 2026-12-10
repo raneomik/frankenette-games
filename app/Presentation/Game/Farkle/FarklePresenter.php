@@ -35,13 +35,13 @@ final class FarklePresenter extends TurnBasedGamePresenter
     protected function streamParams(): array
     {
         return [
-            'rollUrl' => $this->appLink('roll!', [
+            'rollUrl' => $this->link('roll!', [
                 'room' => $this->room,
             ]),
-            'bankUrl' => $this->appLink('bank!', [
+            'bankUrl' => $this->link('bank!', [
                 'room' => $this->room,
             ]),
-            'rematchUrl' => $this->appLink('rematch!', [
+            'rematchUrl' => $this->link('rematch!', [
                 'room' => $this->room,
             ]),
         ];
