@@ -20,6 +20,8 @@ final readonly class FarkleState implements State
      * @param list<array{dice: list<int>, kept: list<int>}> $turnRolls the turn in progress, roll by roll
      * @param array{player: string, rolls: list<array{dice: list<int>, kept: list<int>}>, banked: int|null}|null $previousTurn the last finished turn, shown until the next player's first roll; banked null: the turn was lost
      * @param list<int> $farkledDice the roll that made $lastFarkle lose the turn ([] for a bank over the goal)
+     * @param array{points: int, dice: int}|null $pickup the last bank, offered to the player to play until their first roll:
+     *     the turn's points and the dice it left (1 to 5: a bank on hot dice offers nothing)
      */
     public function __construct(
         public array $players,
@@ -35,6 +37,7 @@ final readonly class FarkleState implements State
         public array $turnRolls = [],
         public ?array $previousTurn = null,
         public array $farkledDice = [],
+        public ?array $pickup = null,
     ) {
     }
 
@@ -59,6 +62,17 @@ final readonly class FarkleState implements State
             'dice' => $dice,
             'lastFarkle' => $self->keptFarkle(),
             'farkledDice' => null === $self->keptFarkle() ? [] : $self->farkledDice,
+            'pickup' => null,
+        ]);
+    }
+
+    /**
+     * the player to play takes over the last bank: its points start their turn, its dice are the ones they roll (withRoll)
+     */
+    public function pickedUp(): self
+    {
+        return clone ($this, [
+            'turnPoints' => $this->pickup['points'] ?? 0,
         ]);
     }
 
@@ -76,6 +90,7 @@ final readonly class FarkleState implements State
         $scores = $this->scores;
         $scores[$current] = $score;
         $won = FarkleEngine::Goal === $score;
+        $left = \count($this->dice) - \count($kept);
 
         return clone ($this, [
             'scores' => $scores,
@@ -86,6 +101,10 @@ final readonly class FarkleState implements State
             'farkledDice' => null === $this->keptFarkle() ? [] : $this->farkledDice,
             'winner' => $won ? $current : null,
             'turn' => $won ? $this->turn : 1 - $this->turn,
+            'pickup' => ! $won && 0 < $left ? [
+                'points' => $this->turnPoints + $this->keptPoints($kept),
+                'dice' => $left,
+            ] : null,
         ]);
     }
 
@@ -232,6 +251,7 @@ final readonly class FarkleState implements State
             'lastFarkle' => $kept ?? $this->current(),
             'farkledDice' => null === $kept ? $dice : $this->farkledDice,
             'turn' => 1 - $this->turn,
+            'pickup' => null,
         ]);
     }
 }

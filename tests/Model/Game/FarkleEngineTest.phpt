@@ -12,6 +12,7 @@ use App\Model\Game\Engine\GamePlay;
 use App\Model\Game\Engine\Value\Event;
 use App\Model\Game\Engine\Value\Move;
 use App\Model\Game\Engine\Value\Result;
+use App\Model\Game\Farkle\FarkleComputer;
 use App\Model\Game\Farkle\FarkleEngine;
 use App\Model\Game\Farkle\FarkleScore;
 use App\Model\Game\Farkle\FarkleState;
@@ -418,4 +419,83 @@ test('keepPoints: the points of every selection of the dice on the table, by bit
     Assert::same(450, $alice->keepPoints[0b011111]);
     Assert::null($alice->keepPoints[0b111111]); // the 6 does not score
     Assert::same([], $engine->view(folded($engine, [rolled('a', [], [1, 5, 3, 3, 3, 6])]), 'b')->keepPoints); // not my turn
+});
+
+test('a bank with dice left offers them, with its points, to the next player only', function (): void {
+    $engine = engine();
+    $state = folded($engine, [rolled('a', [], [1, 1, 1, 2, 3, 4]), banked('a', [0, 1, 2])]);
+
+    $bob = $engine->view($state, 'b');
+    Assert::true($bob->canPickup);
+    Assert::same(1000, $bob->pickupPoints);
+    Assert::same(3, $bob->pickupDice);
+    Assert::false($engine->view($state, 'a')->canPickup); // not my turn
+    Assert::false($engine->view($state, 'c')->canPickup); // spectator
+
+    $state = $engine->apply($state, new Event('rolled', 'b', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
+    Assert::false($engine->view($state, 'b')->canPickup); // a fresh roll gives it up
+    Assert::same(0, $engine->view($state, 'b')->turnPoints);
+});
+
+test('a bank on hot dice offers nothing to take over', function (): void {
+    $engine = engine();
+    $state = folded($engine, [rolled('a', [], [1, 1, 1, 5, 5, 1]), banked('a', [0, 1, 2, 3, 4, 5])]);
+
+    Assert::false($engine->view($state, 'b')->canPickup);
+});
+
+test('taking over: the bank points start the turn, its dice are rolled; scoring keeps them, a farkle loses all', function (): void {
+    $engine = engine();
+    $state = folded($engine, [rolled('a', [], [1, 1, 1, 2, 3, 4]), banked('a', [0, 1, 2])]);
+
+    $taken = $engine->apply($state, new Event('rolled', 'b', ['kept' => [], 'dice' => [5, 2, 3], 'pickup' => true]));
+    $bob = $engine->view($taken, 'b');
+    Assert::same(1000, $bob->turnPoints);
+    Assert::same([5, 2, 3], $bob->dice);
+    Assert::false($bob->canPickup);
+
+    $banked = $engine->apply($taken, new Event('banked', 'b', ['kept' => [0]]));
+    Assert::same(1050, $engine->view($banked, 'b')->myScore); // opened with the points taken over
+    Assert::same(1000, $engine->view($banked, 'a')->myScore); // Alice keeps hers
+    Assert::same(1050, $engine->view($banked, 'a')->pickupPoints); // and may take over Bob's bank in turn
+    Assert::same(2, $engine->view($banked, 'a')->pickupDice);
+
+    $lost = $engine->apply($state, new Event('rolled', 'b', ['kept' => [], 'dice' => [2, 3, 4], 'pickup' => true]));
+    $alice = $engine->view($lost, 'a');
+    Assert::same('Bob', $alice->lastFarkle);
+    Assert::same(0, $alice->theirScore);
+    Assert::same(1000, $alice->myScore);
+    Assert::true($alice->myTurn);
+    Assert::false($alice->canPickup); // nothing to take over after a farkle
+});
+
+test('the take-over move rolls the dice left; refused with nothing to take over', function (): void {
+    $engine = engine();
+    [$gamePlay, $store] = room(Duo);
+
+    refused(fn () => $gamePlay->play($engine, 'r1', 'a', new Move('pickup')), 'farkle.noPickup');
+
+    $store->append('r1', new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 1, 1, 2, 3, 4], 'seats' => ['a', 'b']]));
+    $store->append('r1', new Event('banked', 'a', ['kept' => [0, 1, 2]]));
+    refused(fn () => $gamePlay->play($engine, 'r1', 'a', new Move('pickup')), 'farkle.notYourTurn');
+
+    $gamePlay->play($engine, 'r1', 'b', new Move('pickup'));
+    $events = $store->load('r1');
+    $last = $events[\count($events) - 1];
+    Assert::same('b', $last->playerId);
+    Assert::true($last->payload['pickup']);
+    Assert::count(3, $last->payload['dice']);
+});
+
+test('solo: the computer takes over a bank worth it', function (): void {
+    $engine = new FarkleEngine(new Randomizer(new Xoshiro256StarStar(1)), new FarkleComputer(new Randomizer(new Xoshiro256StarStar(1)), mistakeOneIn: 0));
+    [$gamePlay, $store] = room(['a' => 'Alice']);
+    $store->append('r1', new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 1, 1, 2, 3, 4], 'seats' => ['a', FarkleEngine::Computer]]));
+
+    $gamePlay->play($engine, 'r1', 'a', bank([0, 1, 2]));
+
+    $events = $store->load('r1');
+    Assert::same(FarkleEngine::Computer, $events[2]->playerId);
+    Assert::true($events[2]->payload['pickup'] ?? false); // 3 dice left: worth it
+    Assert::count(3, $events[2]->payload['dice']);
 });

@@ -15,6 +15,7 @@ rulesHint: '''
 
     Aucun dé qui marque : les points du tour sont perdus.
     Il faut 1000 points dans un tour pour ouvrir ton score.
+    Après une marque, le joueur suivant peut reprendre les dés restants avec les points du tour : s'il marque, ils comptent pour son tour, sinon tout est perdu.
     10000 pile pour gagner.
 '''
 die: "Dé %number% : %face%"
@@ -22,6 +23,7 @@ turnPoints: "Points du tour : %points%"
 openingNeeded: "%points% pour ouvrir ton score"
 keepRolling: Relancer
 roll: Lancer les dés
+pickup: "Reprendre %points% pts (dés restants : %dice%)"
 bank: Marquer et finir
 previousTurn: "Tour : %player%"
 banked: "%player% marque %points%."
@@ -46,3 +48,4 @@ notYourTurn: Ce n'est pas ton tour.
 spectator: "Cette partie est complète : tu peux seulement regarder."
 over: "Cette partie est terminée : lance une revanche."
 noRematch: Il n'y a rien à recommencer.
+noPickup: Il n'y a rien à reprendre.

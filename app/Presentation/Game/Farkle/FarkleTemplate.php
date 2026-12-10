@@ -16,5 +16,7 @@ final class FarkleTemplate extends GameTemplate
 
     public string $bankUrl = '';
 
+    public string $pickupUrl = '';
+
     public string $rematchUrl = '';
 }

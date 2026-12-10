@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model\Game\Farkle;
 
+use App\Model\Game\Engine\ComputerPlayer;
 use App\Model\Game\Engine\Exception\IllegalMove;
 use App\Model\Game\Engine\GameEngine;
 use App\Model\Game\Engine\State;
@@ -15,7 +16,8 @@ use App\Model\Game\Farkle\Value\FarkleView;
 use Random\Randomizer;
 
 /**
- * Farkle (10000): roll, set scoring dice aside, roll again or bank; the dice drawn are stored in the events
+ * Farkle (10000): roll, set scoring dice aside, roll again or bank, or start the turn by taking over the previous bank
+ * (its points, its dice left); the dice drawn are stored in the events
  * @implements GameEngine<FarkleState, FarkleView>
  */
 final readonly class FarkleEngine implements GameEngine
@@ -29,11 +31,19 @@ final readonly class FarkleEngine implements GameEngine
 
     public const int OpeningPoints = 1000;
 
-    public const int ComputerBanksAt = 300;
+    /**
+     * @var ComputerPlayer<FarkleState>
+     */
+    private ComputerPlayer $computer;
 
+    /**
+     * @param ComputerPlayer<FarkleState>|null $computer default: FarkleComputer, drawing from the same randomizer
+     */
     public function __construct(
         private Randomizer $randomizer = new Randomizer(),
+        ?ComputerPlayer $computer = null,
     ) {
+        $this->computer = $computer ?? new FarkleComputer($randomizer);
     }
 
     public function key(): string
@@ -57,7 +67,7 @@ final readonly class FarkleEngine implements GameEngine
             return $this->rematch($state, $playerId);
         }
 
-        if (! \in_array($move->type, ['roll', 'bank'], strict: true)) {
+        if (! \in_array($move->type, ['roll', 'bank', 'pickup'], strict: true)) {
             throw new IllegalMove('farkle.unknownMove');
         }
 
@@ -75,7 +85,8 @@ final readonly class FarkleEngine implements GameEngine
         $state = $this->apply($state, $event);
 
         while (! $state->isOver() && self::Computer === $state->current()) {
-            $events[] = $event = $this->computerEvent($state);
+            $computerMove = $this->computer->move($state);
+            $events[] = $event = $this->turnEvent($state, self::Computer, $computerMove->type, $computerMove->payload['keep'] ?? null);
             $state = $this->apply($state, $event);
         }
 
@@ -88,7 +99,8 @@ final readonly class FarkleEngine implements GameEngine
         $dice = array_values(array_map(intval(...), (array) ($event->payload['dice'] ?? [])));
 
         return match ($event->type) {
-            'rolled' => $state->withRoll($kept, $dice, $this->eventSeats($state, $event))
+            'rolled' => (true === ($event->payload['pickup'] ?? false) ? $state->pickedUp() : $state)
+                ->withRoll($kept, $dice, $this->eventSeats($state, $event))
                 ->withTurnRecord($state, (string) $event->playerId, $kept, $dice),
             'banked' => $state->withBank($kept)
                 ->withTurnRecord($state, (string) $event->playerId, $kept, dice: null),
@@ -111,6 +123,8 @@ final readonly class FarkleEngine implements GameEngine
         $myTurn = $seated && $this->mayMove($state, $viewerId);
         // the one who played the turn saw it live
         $previous = $viewerId === ($state->previousTurn['player'] ?? null) ? null : $state->previousTurn;
+        // offered at the start of my turn only: my first roll, a take-over or not, ends it
+        $pickup = $myTurn && [] === $state->dice ? $state->pickup : null;
 
         return new FarkleView(
             dice: $state->dice,
@@ -135,6 +149,9 @@ final readonly class FarkleEngine implements GameEngine
             previousRolls: $previous['rolls'] ?? [],
             previousBanked: $previous['banked'] ?? null,
             keepPoints: $myTurn ? $this->keepPoints($state->dice) : [],
+            canPickup: null !== $pickup,
+            pickupPoints: $pickup['points'] ?? 0,
+            pickupDice: $pickup['dice'] ?? 0,
         );
     }
 
@@ -177,6 +194,14 @@ final readonly class FarkleEngine implements GameEngine
             throw new IllegalMove('farkle.notYourTurn');
         }
 
+        if ('pickup' === $type) {
+            if ([] !== $state->dice || null === $state->pickup) {
+                throw new IllegalMove('farkle.noPickup');
+            }
+
+            return $this->rolled($state, $playerId, [], pickup: true);
+        }
+
         $keep = $this->validKeep($state, $keep);
         if ([] !== $state->dice && [] === $keep || 'bank' === $type && [] === $state->dice) {
             throw new IllegalMove('farkle.keepRequired');
@@ -201,18 +226,21 @@ final readonly class FarkleEngine implements GameEngine
 
     /**
      * @param list<int> $keep
+     * @param bool $pickup the first roll of a turn taking over the last bank: its dice left, its points (FarkleState::pickedUp)
      */
-    private function rolled(FarkleState $state, string $playerId, array $keep): Event
+    private function rolled(FarkleState $state, string $playerId, array $keep, bool $pickup = false): Event
     {
         $dice = [];
-        for ($i = $state->nextRollSize($keep); 0 < $i; $i--) {
+        for ($i = $pickup ? $state->pickup['dice'] ?? 0 : $state->nextRollSize($keep); 0 < $i; $i--) {
             $dice[] = $this->randomizer->getInt(1, 6);
         }
 
         return new Event('rolled', $playerId, [
             'kept' => $keep,
             'dice' => $dice,
-        ] + (null === $state->seats ? [
+        ] + ($pickup ? [
+            'pickup' => true,
+        ] : []) + (null === $state->seats ? [
             'seats' => $this->seatsOf($state),
         ] : []), $state->matchNumber);
     }
@@ -234,31 +262,6 @@ final readonly class FarkleEngine implements GameEngine
         }
 
         return $keep;
-    }
-
-    /**
-     * keeps every scoring die; banks at ComputerBanksAt (OpeningPoints to open), with 2 dice or fewer left, or on the goal
-     */
-    private function computerEvent(FarkleState $state): Event
-    {
-        if ([] === $state->dice) {
-            return $this->rolled($state, self::Computer, []);
-        }
-
-        $keep = FarkleScore::scoringIndices($state->dice);
-        $score = $state->score(self::Computer);
-        $points = $state->turnPoints + $state->keptPoints($keep);
-        $left = \count($state->dice) - \count($keep);
-        $mayBank = 0 < $score || self::OpeningPoints <= $points;
-        $wantsBank = (0 < $score ? self::ComputerBanksAt : self::OpeningPoints) <= $points
-            || (0 < $left && 2 >= $left)
-            || self::Goal === $score + $points;
-
-        return $mayBank && $wantsBank
-            ? new Event('banked', self::Computer, [
-                'kept' => $keep,
-            ], $state->matchNumber)
-            : $this->rolled($state, self::Computer, $keep);
     }
 
     /**

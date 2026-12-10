@@ -40,6 +40,9 @@ final readonly class FarkleView
         public array $previousRolls = [],
         public ?int $previousBanked = null, // null: the turn was lost
         public array $keepPoints = [],
+        public bool $canPickup = false, // my turn starts and the previous bank left dice: roll them, its points first
+        public int $pickupPoints = 0,
+        public int $pickupDice = 0,
     ) {
     }
 }

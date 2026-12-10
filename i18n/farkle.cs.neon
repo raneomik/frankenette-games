@@ -15,6 +15,7 @@ rulesHint: '''
 
     Žádná bodující kostka: body z tahu propadají.
     Ke vstupu do hry potřebuješ 1000 bodů v jednom tahu.
+    Po zapsání může další hráč převzít zbylé kostky i s body z tahu: když bodují, počítají se do jeho tahu, jinak vše propadá.
     K výhře přesně 10000.
 '''
 die: "Kostka %number%: %face%"
@@ -22,6 +23,7 @@ turnPoints: "Body v tahu: %points%"
 openingNeeded: "ke vstupu do hry je třeba %points%"
 keepRolling: Házet dál
 roll: Hodit kostky
+pickup: "Převzít %points% b. (zbývá kostek: %dice%)"
 bank: Zapsat a ukončit
 previousTurn: "Tah: %player%"
 banked: "%player% si zapisuje %points%."
@@ -46,3 +48,4 @@ notYourTurn: Nejsi na tahu.
 spectator: "Hra je plná: můžeš se jen dívat."
 over: "Hra skončila: spusť odvetu."
 noRematch: Není co začít znovu.
+noPickup: Není co převzít.

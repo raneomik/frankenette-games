@@ -1,5 +1,5 @@
 {* rendered by the page and by Mercure (played/joined/left streams): links come as parameters, no presenter here *}
-{parameters App\Model\Game\Farkle\Value\FarkleView $state, string $rollUrl, string $bankUrl, string $rematchUrl}
+{parameters App\Model\Game\Farkle\Value\FarkleView $state, string $rollUrl, string $bankUrl, string $pickupUrl, string $rematchUrl}
 
 {var $computer = ('game.computer'|translate)}
 {* every zone keeps its size whatever the state: the table never moves *}
@@ -109,11 +109,14 @@
                     {/if}
                 {/foreach}
             </div>
-            {* Enter submits the first button: Bank when offered, the safe choice *}
-            <div n:if="$state->canRoll" class="flex h-12 items-center gap-3">
+            {* Enter submits the first button: Bank when offered, the safe choice; a fresh roll before a take-over *}
+            <div n:if="$state->canRoll" class="flex min-h-12 flex-wrap items-center justify-center gap-3">
                 <button n:if="$state->canBank" type="submit" formaction="{$bankUrl}" class="btn btn-primary">{_'farkle.bank'}</button>
                 <button type="submit" n:class="btn, $state->canBank ? 'btn-dash btn-sm sm:btn-md' : btn-primary" data-roll>
                     {_($state->canBank ? 'farkle.keepRolling' : 'farkle.roll')}
+                </button>
+                <button n:if="$state->canPickup" type="submit" formaction="{$pickupUrl}" class="btn btn-secondary btn-outline">
+                    {_'farkle.pickup', [points => $state->pickupPoints, dice => $state->pickupDice]}
                 </button>
             </div>
         </form>

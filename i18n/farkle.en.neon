@@ -15,6 +15,7 @@ rulesHint: '''
 
     No scoring die: the turn's points are lost.
     You need 1000 points in one turn to open your score.
+    After a bank, the next player may take over the dice left with the turn's points: score with them and they count for your turn, else all is lost.
     Exactly 10000 to win.
 '''
 die: "Die %number%: %face%"
@@ -22,6 +23,7 @@ turnPoints: "Turn points: %points%"
 openingNeeded: "%points% needed to open your score"
 keepRolling: Keep rolling
 roll: Roll the dice
+pickup: "Take over %points% pts (dice left: %dice%)"
 bank: Bank and pass
 previousTurn: "%player%'s turn"
 banked: "%player% banks %points%."
@@ -46,3 +48,4 @@ notYourTurn: "It's not your turn."
 spectator: "This game is full: you can only watch."
 over: "This game is over: start a rematch."
 noRematch: There is nothing to restart.
+noPickup: There is nothing to take over.

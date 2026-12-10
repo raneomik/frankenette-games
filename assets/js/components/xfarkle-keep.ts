@@ -1,7 +1,7 @@
 /**
  * <x-farkle-keep data-points="[…]" data-turn="400"> around the farkle dice: as dice are ticked, shows the turn total
  * ([data-total]), or [data-invalid] when a ticked die does not score, and enables the submit buttons only for a scoring
- * selection; Bank also needs data-min-bank (500 until the score is opened), else [data-not-opened]. The points come from the server (one per selection, by bit mask): the rules are not duplicated here.
+ * selection; Bank also needs data-min-bank (FarkleEngine::OpeningPoints until the score is opened), else [data-not-opened]. The points come from the server (one per selection, by bit mask): the rules are not duplicated here.
  * Rendered by Naja snippets and Mercure streams alike: connectedCallback runs for each new board.
  */
 class XFarkleKeep extends HTMLElement {

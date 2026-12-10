@@ -9,6 +9,6 @@
 
 {block update}
     <turbo-stream n:ifset="$rollUrl" action="update" target="snippet--board" data-sender={$sender}>
-        <template>{include '_board.latte', state: $state, rollUrl: $rollUrl, bankUrl: $bankUrl, rematchUrl: $rematchUrl}</template>
+        <template>{include '_board.latte', state: $state, rollUrl: $rollUrl, bankUrl: $bankUrl, pickupUrl: $pickupUrl, rematchUrl: $rematchUrl}</template>
     </turbo-stream>
 {/block}

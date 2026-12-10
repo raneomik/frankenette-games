@@ -9,6 +9,6 @@
 {block update}
     {* the one who stays goes back to waiting (and can play against the computer) *}
     <turbo-stream action="update" target="snippet--board" data-sender={$sender}>
-        <template>{include '_board.latte', state: $state, rollUrl: $rollUrl, bankUrl: $bankUrl, rematchUrl: $rematchUrl}</template>
+        <template>{include '_board.latte', state: $state, rollUrl: $rollUrl, bankUrl: $bankUrl, pickupUrl: $pickupUrl, rematchUrl: $rematchUrl}</template>
     </turbo-stream>
 {/block}

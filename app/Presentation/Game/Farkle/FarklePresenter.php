@@ -41,6 +41,9 @@ final class FarklePresenter extends TurnBasedGamePresenter
             'bankUrl' => $this->link('bank!', [
                 'room' => $this->room,
             ]),
+            'pickupUrl' => $this->link('pickup!', [
+                'room' => $this->room,
+            ]),
             'rematchUrl' => $this->link('rematch!', [
                 'room' => $this->room,
             ]),
@@ -60,6 +63,7 @@ final class FarklePresenter extends TurnBasedGamePresenter
         [
             'rollUrl' => $this->template->rollUrl,
             'bankUrl' => $this->template->bankUrl,
+            'pickupUrl' => $this->template->pickupUrl,
             'rematchUrl' => $this->template->rematchUrl,
         ] = $this->streamParams();
     }
@@ -80,6 +84,16 @@ final class FarklePresenter extends TurnBasedGamePresenter
         $this->move($room, new Move('bank', [
             'keep' => $this->keep(),
         ]));
+    }
+
+    /**
+     * starts the turn on the previous bank: its points, its dice left
+     */
+    #[RateLimit(name: 'play')]
+    #[Requires(methods: 'POST')]
+    public function handlePickup(string $room): void
+    {
+        $this->move($room, new Move('pickup'));
     }
 
     /**
