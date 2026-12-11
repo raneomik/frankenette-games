@@ -10,7 +10,7 @@ local_certs_install() {
 	extract_cert_from_container "$LOCAL_CERT_PATH"
 
 	if [ ! -f "$LOCAL_CERT_PATH" ]; then
-		log "⚠️   Cannot copy the certificate automatically ($feedback)" ${YELLOW}
+		log "⚠️   Cannot copy the certificate automatically" ${YELLOW}
 		exit 1
 	fi
 
@@ -18,7 +18,18 @@ local_certs_install() {
 
 	sudo update-ca-certificates > /dev/null 2>&1
 
-	log "✔️   Certificate installed" ${GREEN}
+	if ! command -v certutil > /dev/null; then
+		log "⚠️   certutil missing: browsers won't trust the certificate (apt install libnss3-tools, then rerun)" ${YELLOW}
+	else
+		local db
+		for db in $(nss_dbs); do
+			certutil -d "sql:$db" -D -n "Caddy Local Authority" 2>/dev/null
+			certutil -d "sql:$db" -A -t "C,," -n "Caddy Local Authority" -i "$LOCAL_CERT_PATH"
+			log "✔️   Trusted in browser store: $db" ${GREEN}
+		done
+	fi
+
+	log "✔️   Certificate installed (restart your browser)" ${GREEN}
 }
 
 
@@ -31,7 +42,7 @@ win_certs_install() {
 	load_frankenphp_dc_name
 	win_certs_remove
 
-	win_cert_dir="/mnt/c/Users/$USER/frankenphp-certs"
+	win_cert_dir=$(win_cert_dir)
 	mkdir -p "$win_cert_dir"
 
 	log "📋️  Copying Caddy/FrankenPHP certificate..." ${BLUE}
@@ -52,6 +63,7 @@ win_certs_install() {
 	log "🔧️  Attempting automatic installation..."
 	powershell.exe -Command "Start-Process certutil.exe -ArgumentList '-addstore','Root','$win_path' -Verb RunAs -Wait" 2>/dev/null
 
+	win_certs_check
 	if [ $installed_certs -gt 0 ]; then
 		log "✔️   Certificate installed successfully!" ${GREEN}
 		log "ℹ️   Restart your browser(s) completely (close all windows)" ${BLUE}

@@ -8,6 +8,10 @@ local_certs_remove() {
 	if [ -f  $LOCAL_CERT_PATH ]; then
 		sudo rm $LOCAL_CERT_PATH
 		sudo update-ca-certificates --fresh 1> /dev/null 2>&1
+		local db
+		for db in $(nss_dbs); do
+			certutil -d "sql:$db" -D -n "Caddy Local Authority" 2>/dev/null
+		done
 		log "✔️   Removed system certificates. ($LOCAL_CERT_PATH)" ${BLUE}
 	else
 		log "⚠️   Certificate file not found: $LOCAL_CERT_PATH. No cleanup needed" ${YELLOW}
@@ -22,7 +26,7 @@ win_certs_remove() {
 
     win_certs_check
 
-	if [ $installed_certs -lt 0 ]; then
+	if [ $installed_certs -eq 0 ]; then
         log "ℹ️   No Caddy Local Authority certificates found in Windows. No cleanup needed" ${YELLOW}
         return
     fi
@@ -37,7 +41,7 @@ win_certs_remove() {
 		'
 		" 2>/dev/null
 
-	win_cert_dir="/mnt/c/Users/$USER/frankenphp-certs"
+	win_cert_dir=$(win_cert_dir)
 	if [ -d "$win_cert_dir" ]; then
 		rm -rf "$win_cert_dir"
 		log "✔️   Removed certificate directory: $win_cert_dir"

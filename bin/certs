@@ -6,6 +6,7 @@ LOCAL_CERT_PATH="/usr/local/share/ca-certificates/caddy-local-authority.crt"
 FRANKEN_CERT_PATH="/data/caddy/pki/authorities/local/root.crt"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.."
 CERTS_DIR="$SCRIPT_DIR/_certs"
 
 source "$SCRIPT_DIR/_common"
@@ -21,7 +22,7 @@ load_frankenphp_dc_name() {
         return
     fi
 
-	CONTAINER_NAME=$(docker ps --format "{{.Names}}" | grep franken | grep nette | head -n 1)
+	CONTAINER_NAME=$(docker compose ps -q app 2>/dev/null)
 
 	if [ -z "$CONTAINER_NAME" ]; then
 		log "⚠️️   FrankenPHP container not running. Please, start it first." ${YELLOW}
@@ -44,6 +45,20 @@ extract_cert_from_container () {
 	local cert_path="$1"
 
 	docker exec $CONTAINER_NAME cat $FRANKEN_CERT_PATH | sudo tee "$cert_path" > /dev/null 2>&1
+}
+
+# Windows profile dir seen from WSL (the WSL user name may differ from the Windows one)
+win_cert_dir() {
+	echo "$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")/frankenphp-certs"
+}
+
+# NSS databases of the current user: Chrome/Chromium (~/.pki/nssdb) and Firefox profiles,
+# Linux browsers ignore the system store
+nss_dbs() {
+	local db
+	for db in "$HOME/.pki/nssdb" "$HOME"/.mozilla/firefox/*/ "$HOME"/snap/firefox/common/.mozilla/firefox/*/; do
+		[ -f "$db/cert9.db" ] && echo "${db%/}"
+	done
 }
 
 usage() {

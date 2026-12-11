@@ -1,44 +1,61 @@
-# Facade of bin/dev. Vars: PORT=<port> PROD=1 V=-v (e.g. make up PORT=9000 PROD=1)
+# Vars: PORT=<port> (default 8000), PROD=1 (prod image, no debug), e.g. make up PORT=9000 PROD=1
 .DEFAULT_GOAL := help
-.PHONY: help up start down restart build vendors php php-stop clear-logs clear-cache migrate migration rollback certs pwa-icon monitor monitor-down test ci
+.PHONY: help up start down restart build vendors php clear-logs clear-cache clean-docker migrate migration rollback certs pwa-icon monitor monitor-down ecs rector stan ts test ci assets.dev assets.build tag
+
+PORT ?= 8000
+# docker compose reads these: dev overlay unless PROD=1, host uid/gid so files in vendor/ and var/ stay yours
+export COMPOSE_FILE := $(if $(PROD),compose.yml,compose.yml:compose.dev.yml)
+export HTTPS_PORT := $(PORT)
+export USER_ID := $(shell id -u)
+export GROUP_ID := $(shell id -g)
+export COMPOSE_BAKE := true
+
+DC := docker compose
+EXEC := $(DC) exec app
+# prod image installs its own vendors
+VENDORS := $(if $(PROD),,vendor/composer/installed.json)
 
 help: ## List available targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[32m%-12s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-z.-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[32m%-13s\033[0m %s\n", $$1, $$2}'
 
-up: ## FrankenPHP in background
-	bin/dev -f -d $(V)
-start: ## FrankenPHP in foreground
-	bin/dev -f $(V)
+up: $(VENDORS) ## FrankenPHP in background (https://localhost:$PORT)
+	$(DC) up -d --remove-orphans
+start: $(VENDORS) ## FrankenPHP in foreground
+	$(DC) up --remove-orphans
 down: ## Stop FrankenPHP
-	bin/dev -f stop $(V)
+	$(DC) down
 restart: ## Restart FrankenPHP
-	bin/dev -f restart $(V)
-build: ## Rebuild docker img & go background
-	bin/dev -f -b -d $(V)
-clean-dangling: ## Cleanup docker dangling elements
-	bin/dev --clean-docker
-vendors: ## Force dependencies update & go background
-	bin/dev -f -u -d $(V)
+	$(DC) restart
+build: $(VENDORS) ## Rebuild docker image & go background
+	$(DC) up -d --build --remove-orphans
+vendors: ## Force composer install
+	$(DC) run --rm --no-deps app composer install --no-interaction --no-progress
+	@touch vendor/composer/installed.json
+# make reruns composer install by itself when composer.lock is newer than the installed vendors
+vendor/composer/installed.json: composer.lock
+	$(DC) run --rm --no-deps app composer install --no-interaction --no-progress
+	@touch $@
+clean-docker: ## Remove stopped containers, dangling images/volumes, unused networks, build cache
+	docker system prune -af --volumes
 
-certs: ## Install docker ssl certificates
-	bin/certs install --win
+certs: ## Trust the local Caddy CA (Windows from WSL, system + browsers on Linux)
+	bin/certs install $(if $(shell grep -qi microsoft /proc/version && echo y),--win,--local)
 
-php: ## Launch in php integrated server
-	bin/dev --php $(V)
-php-stop: ## Stop php server
-	bin/dev --php stop $(V)
+php: ## Same app on the PHP built-in server, needs host PHP (http://localhost:$PORT, Ctrl+C to stop)
+	@test -f vendor/autoload.php || composer install
+	NETTE_DEBUG=$(if $(PROD),0,1) XDEBUG_MODE=$(if $(PROD),off,debug) php -S localhost:$(PORT) -t www
 
-clear-logs: ## clear logs
-	bin/dev --clear-logs
-clear-cache: ## clear cache
-	bin/dev --clear-cache
+clear-logs: ## Clear log files
+	rm -f var/log/*
+clear-cache: ## Clear cache files
+	rm -rf var/temp/*
 
 migrate: ## Apply pending migrations (db/migrations)
-	docker compose exec app dbmate up
+	$(EXEC) dbmate up
 migration: ## New migration file: make migration name=create_game
-	docker compose exec app dbmate new $(name)
+	$(EXEC) dbmate new $(name)
 rollback: ## Roll back the last migration (dev)
-	docker compose exec app dbmate rollback
+	$(EXEC) dbmate rollback
 
 # opaque background (iOS paints transparency black) + logo at 64% (maskable safe zone);
 # linked by the manifest as img:pwa-icon (config/common.neon), versioned by Nette Assets
@@ -47,27 +64,27 @@ pwa-icon: ## Regenerate assets/img/pwa-icon.svg (PWA manifest) from assets/img/a
 	printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 300 300"><rect width="300" height="300" fill="#11161c"/><g transform="translate(150 150) scale(0.64) translate(-884 -270.86458587646484)">%s</g></svg>' "$$inner" > assets/img/pwa-icon.svg
 
 monitor: ## Start Prometheus, Grafana (:3000, admin/admin) & Dozzle (:8888)
-	docker compose --profile monitor up -d prometheus grafana dozzle
+	$(DC) --profile monitor up -d prometheus grafana dozzle
 monitor-down: ## Stop monitor services
-	docker compose --profile monitor stop prometheus grafana dozzle
+	$(DC) --profile monitor stop prometheus grafana dozzle
 
+# QA runs in the app container (make up first): no PHP needed on the host
 ecs: ## Run easy coding standards
-	@vendor/bin/ecs --fix -c .ecs.php
+	@$(EXEC) vendor/bin/ecs --fix -c .ecs.php
 rector: ## Run rector
-	@vendor/bin/rector -c .rector.php
+	@$(EXEC) vendor/bin/rector -c .rector.php
 stan: ## Run phpstan
-	@vendor/bin/phpstan analyse -c .phpstan.neon
+	@$(EXEC) vendor/bin/phpstan analyse -c .phpstan.neon
+test: ## Run tests
+	@$(EXEC) vendor/bin/tester tests -C -s --setup tests/setup.php
 ts: ## Run typescript validation
 	@npm run validate && echo 'typescript ok'
-test: ## Run tests
-	@vendor/bin/tester tests -C -s --setup tests/setup.php
-ci: ecs rector stan ts test
+ci: ecs rector stan ts test ## All of the above
 
 assets.dev: ## Run dev npm script
 	@npm run dev
 assets.build: ## Build assets with npm build
 	@npm run build
 
-#Deploy
-tag:
+tag: ## Deploy: make tag tag=v1.2.3
 	git tag $(tag) && git push origin $(tag)

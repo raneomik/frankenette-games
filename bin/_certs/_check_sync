@@ -24,7 +24,7 @@ compare_certificates() {
 #
 win_certs_change_check() {
     log "🔍️  Checking Caddy/FrankenPHP-Windows certificates change..." ${BLUE}
-    local win_cert_file="/mnt/c/Users/$USER/frankenphp-certs/caddy-root.crt"
+    local win_cert_file="$(win_cert_dir)/caddy-root.crt"
 
 	load_frankenphp_dc_name
 	local temp_container_cert="/tmp/caddy-container-current.crt"
