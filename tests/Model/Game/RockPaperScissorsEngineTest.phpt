@@ -2,13 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Model\Game\Engine\ComputerPlayer;
 use App\Model\Game\Engine\EventStore;
 use App\Model\Game\Engine\GamePlay;
 use App\Model\Game\Engine\Exception\IllegalMove;
+use App\Model\Game\Engine\State;
 use App\Model\Game\Engine\Value\Move;
+use App\Model\Game\RockPaperScissors\RockPaperScissorsComputer;
 use App\Model\Game\RockPaperScissors\RockPaperScissorsEngine;
+use App\Model\Game\RockPaperScissors\RockPaperScissorsState;
 use App\Model\Game\RockPaperScissors\Value\Hand;
 use App\Model\Game\Room\RoomFacade;
+use Random\Engine\Xoshiro256StarStar;
+use Random\Randomizer;
 use Tester\Assert;
 use Tests\Support\DuelScenarios;
 use Tests\Support\TestDatabase;
@@ -80,4 +86,23 @@ test('solo: the computer draws a hand, nothing is stored', function (): void {
     Assert::same('Computer', $state->opponent);
     Assert::same(Hand::Rock, $state->mine);
     Assert::contains($state->revealed, Hand::cases());
+});
+
+test('solo: the computer is a strategy, its hand is the one revealed', function (): void {
+    $spock = new class implements ComputerPlayer {
+        public function move(State $state): Move
+        {
+            return new Move('hand', ['hand' => Hand::Spock->value]);
+        }
+    };
+    Assert::same(Hand::Spock, new RockPaperScissorsEngine(computer: $spock)->solo(Hand::Rock, 'Computer')->revealed);
+});
+
+test('the default computer plays every hand', function (): void {
+    $computer = new RockPaperScissorsComputer(new Randomizer(new Xoshiro256StarStar(3)));
+    $seen = [];
+    for ($i = 0; $i < 200; $i++) {
+        $seen[$computer->move(new RockPaperScissorsState([]))->payload['hand']] = true;
+    }
+    Assert::same(count(Hand::cases()), count($seen));
 });

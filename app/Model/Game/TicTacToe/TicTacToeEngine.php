@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model\Game\TicTacToe;
 
+use App\Model\Game\Engine\ComputerPlayer;
 use App\Model\Game\Engine\Exception\IllegalMove;
 use App\Model\Game\Engine\GameEngine;
 use App\Model\Game\Engine\State;
@@ -21,18 +22,18 @@ use Random\Randomizer;
 final readonly class TicTacToeEngine implements GameEngine
 {
     /**
-     * playerId of the computer's marks (session ids come from Randomiser::id(), never this)
+     * @var ComputerPlayer<TicTacToeState>
      */
-    public const string Computer = 'computer';
+    private ComputerPlayer $computer;
 
     /**
-     * 1 time in MistakeOneIn the computer plays its second-best cell (never when it can win at once or must block): beatable, not silly
+     * @param ComputerPlayer<TicTacToeState>|null $computer default: TicTacToeComputer, drawing from the same randomizer
      */
-    public const int MistakeOneIn = 10;
-
     public function __construct(
-        private Randomizer $randomizer = new Randomizer(),
+        Randomizer $randomizer = new Randomizer(),
+        ?ComputerPlayer $computer = null,
     ) {
+        $this->computer = $computer ?? new TicTacToeComputer($randomizer);
     }
 
     public function key(): string
@@ -167,136 +168,12 @@ final readonly class TicTacToeEngine implements GameEngine
             'cell' => $cell,
         ], $state->matchNumber);
         $after = $this->apply($state, $marked);
-        if ($after->isOver() || self::Computer !== $this->seatsOf($after)[1]) {
+        if (self::Computer === $playerId || $after->isOver() || self::Computer !== $this->seatsOf($after)[1]) {
             return [$marked];
         }
 
-        $answer = 1 === $this->randomizer->getInt(1, self::MistakeOneIn)
-            ? $this->mistake($after)
-            : $this->bestCell($after);
-
-        return [
-            $marked,
-            new Event(
-                'marked',
-                self::Computer,
-                [
-                    'cell' => $answer,
-                ],
-                $state->matchNumber,
-            ),
-        ];
-    }
-
-    /**
-     * a cell with the next best score; the best one when the mistake would be obvious (a win at once missed, a threat not blocked)
-     * or when every cell is worth the same
-     */
-    private function mistake(TicTacToeState $state): int
-    {
-        $scores = $this->scores($state);
-        if ([] === $scores) {
-            return $this->bestCell($state);
-        }
-
-        $best = max($scores);
-        $worse = array_filter($scores, static fn (int $score): bool => $score < $best);
-        if ([] === $worse || $this->completesLine($state, self::Computer) || $this->completesLine($state, (string) $state->x)) {
-            return $this->bestCell($state);
-        }
-
-        $secondBest = array_keys($worse, max($worse), strict: true);
-
-        return $secondBest[$this->randomizer->getInt(0, \count($secondBest) - 1)];
-    }
-
-    /**
-     * one free cell gives $owner three in a row
-     */
-    private function completesLine(TicTacToeState $state, string $owner): bool
-    {
-        foreach ($state->board as $cell => $current) {
-            if (null === $current) {
-                $board = $state->board;
-                $board[$cell] = $owner;
-                if ($owner === new TicTacToeState([], board: $board)->winner()) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * minimax score of each free cell for the computer (O) to move: the higher, the better for it
-     * @return array<int, int> cell => score
-     */
-    public function scores(TicTacToeState $state): array
-    {
-        $human = array_map(static fn (?string $owner): ?string => null === $owner || self::Computer === $owner ? $owner : 'human', $state->board);
-        $scores = [];
-        foreach ($human as $cell => $owner) {
-            if (null === $owner) {
-                $board = $human;
-                $board[$cell] = self::Computer;
-                $scores[$cell] = self::minimax($board, computerToPlay: false);
-            }
-        }
-
-        return $scores;
-    }
-
-    /**
-     * minimax for the computer (O) to move; between equal cells, the smallest
-     */
-    public function bestCell(TicTacToeState $state): int
-    {
-        $scores = $this->scores($state);
-
-        return [] === $scores ? throw new \LogicException('No free cell') : array_keys($scores, max($scores), strict: true)[0];
-    }
-
-    /**
-     * @param array<int, string|null> $board
-     * @return int > 0 the computer wins, < 0 it loses, 0 draw (perfect play from here); the sooner the result, the larger |score|
-     */
-    private static function minimax(array $board, bool $computerToPlay): int
-    {
-        static $known = []; // at most 3^9 boards
-        $key = implode(
-            ',',
-            array_map(
-                static fn (?string $owner): string => null === $owner
-                    ? '.'
-                    : (self::Computer === $owner ? 'o' : 'x'),
-                $board
-            )
-        ) . (int) $computerToPlay;
-
-        if (isset($known[$key])) {
-            return $known[$key];
-        }
-
-        $position = new TicTacToeState([], board: $board);
-        $winner = $position->winner();
-        if (null !== $winner || $position->isFull()) {
-            $sooner = 10 - $position->marks();
-
-            return $known[$key] = null === $winner ? 0 : (self::Computer === $winner ? $sooner : -$sooner);
-        }
-
-        $best = $computerToPlay ? \PHP_INT_MIN : \PHP_INT_MAX;
-        foreach ($board as $cell => $owner) {
-            if (null === $owner) {
-                $next = $board;
-                $next[$cell] = $computerToPlay ? self::Computer : 'human';
-                $score = self::minimax($next, ! $computerToPlay);
-                $best = $computerToPlay ? max($best, $score) : min($best, $score);
-            }
-        }
-
-        return $known[$key] = $best;
+        // the computer's answer goes through the same checks as a human's mark
+        return [$marked, ...$this->mark($after, self::Computer, $this->computer->move($after)->payload['cell'] ?? null)];
     }
 
     /**

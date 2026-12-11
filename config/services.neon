@@ -1,10 +1,10 @@
 services:
 	- App\Core\RouterFactory::createRouter
 	- App\Core\Database\SqliteConfigurator
+	- App\Presentation\Seo\SeoPresenter(indexNowKey: %indexNowKey%)
 	- App\Model\Game\Engine\EventStore
 	- App\Model\Game\Engine\GamePlay
 	- App\Model\Game\RockPaperScissors\RockPaperScissorsEngine
-	- App\Presentation\Seo\SeoPresenter(indexNowKey: %indexNowKey%)
 	- App\Model\Game\TicTacToe\TicTacToeEngine
 	- App\Model\Game\Farkle\FarkleEngine
 

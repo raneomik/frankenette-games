@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model\Game\RockPaperScissors;
 
+use App\Model\Game\Engine\ComputerPlayer;
 use App\Model\Game\Engine\Exception\IllegalMove;
 use App\Model\Game\Engine\GameEngine;
 use App\Model\Game\Engine\State;
@@ -21,9 +22,19 @@ use Random\Randomizer;
  */
 final readonly class RockPaperScissorsEngine implements GameEngine
 {
+    /**
+     * @var ComputerPlayer<RockPaperScissorsState>
+     */
+    private ComputerPlayer $computer;
+
+    /**
+     * @param ComputerPlayer<RockPaperScissorsState>|null $computer default: RockPaperScissorsComputer, drawing from the same randomizer
+     */
     public function __construct(
-        private Randomizer $randomizer = new Randomizer(),
+        Randomizer $randomizer = new Randomizer(),
+        ?ComputerPlayer $computer = null,
     ) {
+        $this->computer = $computer ?? new RockPaperScissorsComputer($randomizer);
     }
 
     public function key(): string
@@ -119,8 +130,10 @@ final readonly class RockPaperScissorsEngine implements GameEngine
      */
     public function solo(Hand $mine, string $computerName): DuelState
     {
-        $hands = Hand::cases();
+        // nothing stored: the computer plays against a table with no rounds
+        $hand = Hand::tryFrom((string) ($this->computer->move(new RockPaperScissorsState([]))->payload['hand'] ?? ''))
+            ?? throw new \LogicException('The computer chose no hand');
 
-        return new DuelState($computerName, revealed: $hands[$this->randomizer->pickArrayKeys($hands, 1)[0]], mine: $mine, solo: true);
+        return new DuelState($computerName, revealed: $hand, mine: $mine, solo: true);
     }
 }

@@ -6,13 +6,16 @@
 
 declare(strict_types=1);
 
+use App\Model\Game\Engine\ComputerPlayer;
 use App\Model\Game\Engine\EventStore;
 use App\Model\Game\Engine\GamePlay;
 use App\Model\Game\Engine\Exception\IllegalMove;
+use App\Model\Game\Engine\State;
 use App\Model\Game\Engine\Value\Move;
 use App\Model\Game\Engine\Value\Result;
 use App\Model\Game\Room\Value\Player;
 use App\Model\Game\Room\RoomFacade;
+use App\Model\Game\TicTacToe\TicTacToeComputer;
 use App\Model\Game\TicTacToe\TicTacToeEngine;
 use App\Model\Game\TicTacToe\TicTacToeState;
 use App\Model\Game\TicTacToe\Value\TicTacToeView;
@@ -170,10 +173,10 @@ test('before the first mark, a third arrival cannot take a seat', function (): v
 const C = TicTacToeEngine::Computer;
 
 test('bestCell wins when it can, blocks otherwise', function (): void {
-    $engine = new TicTacToeEngine();
+    $computer = new TicTacToeComputer();
     $alice = [new Player('a', 'Alice', 1000)];
-    Assert::same(5, $engine->bestCell(new TicTacToeState($alice, board: ['a', 'a', null, C, C, null, null, null, null], x: 'a', o: C)));
-    Assert::same(2, $engine->bestCell(new TicTacToeState($alice, board: ['a', 'a', null, null, C, null, null, null, null], x: 'a', o: C)));
+    Assert::same(5, $computer->bestCell(new TicTacToeState($alice, board: ['a', 'a', null, C, C, null, null, null, null], x: 'a', o: C)));
+    Assert::same(2, $computer->bestCell(new TicTacToeState($alice, board: ['a', 'a', null, null, C, null, null, null, null], x: 'a', o: C)));
 });
 
 test('solo: the computer answers in the same transaction', function (): void {
@@ -190,7 +193,7 @@ test('solo: the computer answers in the same transaction', function (): void {
     Assert::true($alice->myTurn);
 });
 
-test('solo: about 1 time in MistakeOneIn the computer plays a second-best cell', function (): void {
+test('solo: about 1 time in TicTacToeComputer::MistakeOneIn the computer plays a second-best cell', function (): void {
     $engine = new TicTacToeEngine(new Randomizer(new Xoshiro256StarStar(42)));
     $state = new TicTacToeState([new Player('a', 'Alice', 1000)]);
     $mistakes = [];
@@ -198,11 +201,11 @@ test('solo: about 1 time in MistakeOneIn the computer plays a second-best cell',
         $cell = $engine->decide($state, 'a', mark(0))[1]->payload['cell'];
         4 === $cell || $mistakes[] = $cell; // the centre is the only answer that does not lose
     }
-    $expected = 400 / TicTacToeEngine::MistakeOneIn;
+    $expected = 400 / TicTacToeComputer::MistakeOneIn;
     Assert::true(\count($mistakes) >= $expected / 2 && \count($mistakes) <= $expected * 1.5, \count($mistakes) . " mistakes out of 400, about {$expected} expected");
 
     // a mistake is the next best score, never any free cell
-    $scores = $engine->scores(new TicTacToeState($state->players, board: ['a', null, null, null, null, null, null, null, null], x: 'a'));
+    $scores = new TicTacToeComputer()->scores(new TicTacToeState($state->players, board: ['a', null, null, null, null, null, null, null, null], x: 'a'));
     $secondBest = max(array_filter($scores, fn (int $score): bool => $score < $scores[4]));
     Assert::same([$secondBest], array_values(array_unique(array_map(fn (int $cell): int => $scores[$cell], $mistakes))));
 });
@@ -292,4 +295,32 @@ test('opponent left before their first mark: X plays on against the computer', f
     Assert::true(viewOf($gamePlay, $engine, 'a')->myTurn);
     play($gamePlay, $engine, [['a', 4]]);
     Assert::same(['matchStarted', 'marked', 'marked'], array_map(fn ($event) => $event->type, array_slice($store->load('r1'), -3)));
+});
+
+test('the computer is a strategy: the engine plays whatever it chooses, through the same checks as a human', function (): void {
+    $alice = [new Player('a', 'Alice', 1000)];
+    $state = new TicTacToeState($alice);
+    $corner = new class implements ComputerPlayer {
+        public function move(State $state): Move
+        {
+            return new Move('mark', ['cell' => 8]);
+        }
+    };
+    Assert::same(8, new TicTacToeEngine(computer: $corner)->decide($state, 'a', mark(0))[1]->payload['cell']);
+
+    $cheat = new class implements ComputerPlayer {
+        public function move(State $state): Move
+        {
+            return new Move('mark', ['cell' => 0]); // the human's cell
+        }
+    };
+    refused(fn () => new TicTacToeEngine(computer: $cheat)->decide($state, 'a', mark(0)), 'tictactoe.taken');
+});
+
+test('never wrong (mistakeOneIn 0): the computer always answers the centre to a corner', function (): void {
+    $engine = new TicTacToeEngine(computer: new TicTacToeComputer(mistakeOneIn: 0));
+    $state = new TicTacToeState([new Player('a', 'Alice', 1000)]);
+    for ($i = 0; $i < 50; $i++) {
+        Assert::same(4, $engine->decide($state, 'a', mark(0))[1]->payload['cell']);
+    }
 });

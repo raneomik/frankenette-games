@@ -22,11 +22,6 @@ use Random\Randomizer;
  */
 final readonly class FarkleEngine implements GameEngine
 {
-    /**
-     * playerId of the computer's moves (session ids come from Randomiser::id(), never this)
-     */
-    public const string Computer = 'computer';
-
     public const int Goal = 10000;
 
     public const int OpeningPoints = 1000;

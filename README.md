@@ -1,8 +1,9 @@
 # frankenette games
 
-Real-time multiplayer mini games — **Rock · Paper · Scissors · Lizard · Spock** and **Tic-Tac-Toe** —
-playable at <https://minigames.raneomik.fr>. Open a room, share the link, play: the lobby and the duels are
-updated live as [Turbo Streams](https://turbo.hotwired.dev/handbook/streams) pushed through Mercure.
+Real-time multiplayer mini games — **Rock · Paper · Scissors · Lizard · Spock**, **Tic-Tac-Toe** and
+**Farkle** (10 000) — playable at <https://minigames.raneomik.fr>. Open a room, share the link, play: the lobby and
+the duels are updated live as [Turbo Streams](https://turbo.hotwired.dev/handbook/streams) pushed through Mercure.
+Alone in a room, you play against the computer until someone joins.
 
 Built on [frankenette](https://github.com/raneomik/frankenette) (Nette in FrankenPHP worker mode, with the
 Mercure hub built into FrankenPHP). This repository is about the games: a small engine and room system that
@@ -11,7 +12,9 @@ makes a new game a handful of files. See [Adding a game](#adding-a-game) — con
 ## What's inside
 
 - **Game engine**: event-sourced moves (`decide()` / `apply()` / `view()`), simultaneous or turn-based games.
-- **Rooms** shared by every game: presence, lobby, invitations, cleanup, Web Push when someone joins.
+- **Computer opponents** as `ComputerPlayer` strategies, beatable on purpose (an occasional mistake).
+- **Rooms** shared by every game: presence, lobby, invitations, cleanup, Web Push when someone joins,
+  and a nudge (push notification) for an opponent slow to play.
 - **Stack** from frankenette: FrankenPHP worker mode, Mercure via [nette-mercure](https://github.com/raneomik/nette-mercure),
   SQLite in WAL mode with [dbmate](https://github.com/amacneil/dbmate) migrations, PWA, rate limiting.
 - **Deployment**: a git tag builds the prod image, pushes it to GHCR and deploys it on a VPS
@@ -19,7 +22,7 @@ makes a new game a handful of files. See [Adding a game](#adding-a-game) — con
 
 ## Getting started
 
-Requires Docker with Compose (PHP 8.4+, Composer and Node only for the built-in server mode).
+Requires Docker with Compose (PHP 8.5+, Composer and Node only for the built-in server mode).
 
 ```bash
 git clone https://github.com/raneomik/frankenette-games
@@ -38,6 +41,7 @@ open it in two browsers to play against yourself.
 | `make php` | Same app on the PHP built-in server (`http://localhost:8000`) |
 | `make migrate` / `migration name=…` / `rollback` | dbmate migrations|
 | `make test` | Nette Tester suite (runs in the app container) |
+| `make ci` | Coding standards, rector, phpstan, TypeScript, then the tests |
 | `make certs` | Move FrankenPHP tls certificates & load them in navigator (wsl) |
 | `make monitor` | Grafana on `:3000` (admin/admin), Dozzle on `:8888` |
 
@@ -57,10 +61,19 @@ and the abstract `App\Presentation\Game\GamePresenter`. A new game brings three 
 3. **Templates** next to the presenter: `@layout.latte`, `default.latte`, `game.latte` and `template/*.stream.latte`
    (`joined`, `left`, `played`, `waitingRooms`), plus a route in `App\Core\RouterFactory`.
 
+Optionally, **a computer opponent**: a class implementing `App\Model\Game\Engine\ComputerPlayer`, whose `move()`
+picks a `Move` for the computer from the state. The engine takes it as an optional constructor argument; in a
+turn-based game, it plays that move through `decide()` with the same checks as a human's, so the computer cannot play
+what a player could not (the Rock · Paper · Scissors solo round is only drawn, never stored). Strategies are tested
+on their own, and swapped for a fixed one in the engine's tests.
+
 `tests/Support/CounterEngine.php` is the smallest engine; `RockPaperScissorsEngine` a simultaneous one,
-`TicTacToeEngine` a turn-based one (stable seats, matches via `matchNumber`, a computer opponent decided in `decide()`).
-A presenter can override `arrived()` to react to a player entering the room. Translations: `game.*` for the shared
-room strings, one domain per game (`rps.*`, `tictactoe.*`).
+`TicTacToeEngine` a turn-based one (stable seats, matches via `matchNumber`), `FarkleEngine` one with dice drawn
+in `decide()` and stored in the events, so that replaying a room gives the same game. Their computers:
+`RockPaperScissorsComputer` (random), `TicTacToeComputer` (minimax), `FarkleComputer` (when to bank, when to take over).
+A presenter can override `arrived()` to react to a player entering the room; turn-based ones extend
+`TurnBasedGamePresenter` for the nudge. Translations: `game.*` for the shared room strings, one domain per game
+(`rps.*`, `tictactoe.*`, `farkle.*`).
 
 ## License
 

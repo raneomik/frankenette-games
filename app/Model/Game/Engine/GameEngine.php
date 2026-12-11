@@ -18,6 +18,11 @@ use App\Model\Game\Room\Value\Player;
 interface GameEngine
 {
     /**
+     * playerId of the computer's marks (session ids come from Randomiser::id(), never this)
+     */
+    public const string Computer = 'computer';
+
+    /**
      * stored in rooms.game, prefixes the session and topics
      */
     public function key(): string;
