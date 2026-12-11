@@ -11,7 +11,7 @@ use Random\Randomizer;
 
 /**
  * keeps every scoring die; banks at BanksAt (FarkleEngine::OpeningPoints to open), with 2 dice or fewer left, or on
- * the goal; takes over the previous bank with 3 dice or more, or 2 for PickUpWorthWith points; 1 time in
+ * the goal; every die scored, it rolls on but on the goal; takes over the previous bank with 3 dice or more, or 2 for PickUpWorthWith points; 1 time in
  * $mistakeOneIn, it gets that take-over choice wrong: beatable, not silly
  * @implements ComputerPlayer<FarkleState>
  */
@@ -36,9 +36,10 @@ final readonly class FarkleComputer implements ComputerPlayer
     public function move(State $state): Move
     {
         if ([] === $state->dice) {
-            return null !== $state->pickup && $this->picksUp($state, $state->pickup) ? new Move('pickup') : new Move('roll', [
-                'keep' => [],
-            ]);
+            return null !== $state->pickup && $this->picksUp($state, $state->pickup)
+                ? new Move('pickup')
+                : new Move('roll', ['keep' => []])
+            ;
         }
 
         $keep = FarkleScore::scoringIndices($state->dice);
@@ -46,9 +47,19 @@ final readonly class FarkleComputer implements ComputerPlayer
         $points = $state->turnPoints + $state->keptPoints($keep);
         $left = \count($state->dice) - \count($keep);
         $mayBank = 0 < $score || FarkleEngine::OpeningPoints <= $points;
-        $wantsBank = (0 < $score ? self::BanksAt : FarkleEngine::OpeningPoints) <= $points
-            || (0 < $left && 2 >= $left)
-            || FarkleEngine::Goal === $score + $points;
+        // every die scored: 6 fresh dice almost never farkle, roll on unless it wins
+        $wantsBank = FarkleEngine::Goal === $score + $points;
+        $wantsBank = $wantsBank || (
+            0 < $left
+            && (
+                2 >= $left
+                || (
+                    0 < $score
+                        ? self::BanksAt
+                        : FarkleEngine::OpeningPoints
+                ) <= $points
+            )
+        );
 
         return new Move($mayBank && $wantsBank ? 'bank' : 'roll', [
             'keep' => $keep,
@@ -65,7 +76,10 @@ final readonly class FarkleComputer implements ComputerPlayer
             return false;
         }
 
-        $worth = 3 <= $pickup['dice'] || (2 === $pickup['dice'] && self::PickUpWorthWith <= $pickup['points']);
+        $worth = 3 <= $pickup['dice']
+            || (
+                2 === $pickup['dice'] && self::PickUpWorthWith <= $pickup['points']
+            );
         $mistake = 0 < $this->mistakeOneIn && 1 === $this->randomizer->getInt(1, $this->mistakeOneIn);
 
         return $mistake ? ! $worth : $worth;
