@@ -64,11 +64,18 @@ h1, h2, .stat-value { font-family: var(--font-display); letter-spacing: -0.02em;
 .btn { --radius-field: 9999px; }
 
 /* yellow ink on the page; on a button the fill behind it is not the base */
-:is(.text-secondary, .text-warning):not(.btn *) { color: var(--ink-yellow); }
+:is(.text-secondary, .text-warning):not(.btn *),
+.btn-outline:is(.btn-secondary, .btn-warning):not(:hover) {
+    color: var(--ink-yellow);
+    border-color: var(--ink-yellow);
+}
 
 /* daisyUI already calms text-rotate, and x-confetti checks the same media query */
 @media (prefers-reduced-motion: reduce) {
-    .hover-3d > :first-child { transform: none; transition: none; }
+    .hover-3d > :first-child {
+        transform: none;
+        transition: none;
+    }
 }
 
 /* topstitch: a dashed line sewn just inside the edge of a card, like a patch */

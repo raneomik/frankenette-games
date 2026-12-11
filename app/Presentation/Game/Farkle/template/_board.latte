@@ -123,7 +123,7 @@
                 <button type="submit" n:class="btn, $state->canBank ? 'btn-dash btn-sm sm:btn-md' : btn-primary" data-roll>
                     {_($state->canBank ? 'farkle.keepRolling' : 'farkle.roll')}
                 </button>
-                <button n:if="$state->canPickup" type="submit" formaction="{$pickupUrl}" class="btn btn-secondary btn-outline">
+                <button n:if="$state->canPickup" type="submit" formaction="{$pickupUrl}" class="btn btn-secondary btn-outline" >
                     {_'farkle.pickup', [points => $state->pickupPoints, dice => $state->pickupDice]}
                 </button>
             </div>

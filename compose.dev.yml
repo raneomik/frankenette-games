@@ -23,6 +23,9 @@ services:
             MERCURE_EXTRA_DIRECTIVES: |
                 anonymous
             CADDY_SERVER_LOG_OPTIONS: level DEBUG
+
+            # runs as "app": cannot write the system trust store, and the host browser would not use it anyway
+            CADDY_GLOBAL_OPTIONS: skip_install_trust
         extra_hosts:
             # Ensure that host.docker.internal is correctly defined on Linux
             - host.docker.internal:host-gateway
