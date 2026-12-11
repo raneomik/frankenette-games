@@ -68,4 +68,7 @@ test('nothing to take over: a fresh roll; dice on the table: keeps every scoring
 
     $opened = new FarkleState([new Player('a', 'Alice', 1)], seats: ['a', FarkleEngine::Computer], turn: 1, scores: [FarkleEngine::Computer => 1000], turnPoints: 250, dice: [1, 2, 3, 4, 6, 6]);
     Assert::equal(new Move('bank', ['keep' => [0]]), $computer->move($opened)); // 350: past BanksAt once opened
+
+    $hot = new FarkleState([new Player('a', 'Alice', 1)], seats: ['a', FarkleEngine::Computer], turn: 1, scores: [FarkleEngine::Computer => 1000], turnPoints: 250, dice: [1, 5]);
+    Assert::equal(new Move('roll', ['keep' => [0, 1]]), $computer->move($hot)); // 400 but every die scored: rolls 6 fresh dice
 });
