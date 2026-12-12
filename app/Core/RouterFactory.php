@@ -22,7 +22,7 @@ final class RouterFactory
         // one URL per language, for search engines: "/fr/...", "/cs/..."; the default language has no prefix
         $locale = \sprintf('[<locale=%s %s>/]', $translator->getDefaultLocale(), implode('|', $translator->getLocalesWhitelist() ?? []));
 
-        // room ids: same shape as the Mercure topics TopicAccess allows (room/<id>);
+        // room ids: the Mercure room topics ('mercure: topics', room/<id>);
 		// anything else is a 404, so no arbitrary string ends up as a row in SQLite
 		$router
 		    ->withModule('Game') // adds the module's list to $router

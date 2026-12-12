@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use Nette\Application\BadRequestException;
+use Raneomik\NetteRealtimeContracts\Locale\PerLocale;
 use Tester\Assert;
 use Tester\DomQuery;
 use Tests\Support\TestClient;
@@ -181,4 +182,19 @@ test('the wizz button waits on the opponent turn, not on mine', function (): voi
 
     Assert::contains('do=nudge', $a->request('game', ['room' => $room])->html());
     Assert::notContains('do=nudge', $b->request('game', ['room' => $room])->html());
+});
+
+test('the opponent board links follow the language it is rendered in, not the sender one', function (): void {
+    [$a, $b] = [player('a', 'Alice'), player('b', 'Bob')];
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+    $b->request('game', ['room' => $room]);
+
+    $played = sent($a->signal('mark', ['room' => $room, 'cell' => 4, 'locale' => 'fr']), 'played.stream.latte');
+    $rematchUrl = $played[0]['params']['rematchUrl'];
+
+    // resolved by the localized hub once per rendering locale
+    Assert::type(PerLocale::class, $rematchUrl);
+    Assert::match('~^/cs/tic-tac-toe/~', $rematchUrl->in('cs'));
+    Assert::match('~^/tic-tac-toe/~', $rematchUrl->in('en'));
 });

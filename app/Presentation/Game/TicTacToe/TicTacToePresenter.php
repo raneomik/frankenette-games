@@ -11,6 +11,7 @@ use App\Model\Game\TicTacToe\Value\TicTacToeView;
 use App\Presentation\Game\TurnBasedGamePresenter;
 use Nette\Application\Attributes\Requires;
 use Raneomik\NetteRateLimiter\Attribute\RateLimit;
+use Raneomik\NetteRealtimeContracts\Locale\PerLocale;
 
 /**
  * @extends TurnBasedGamePresenter<TicTacToeState, TicTacToeView>
@@ -35,14 +36,14 @@ final class TicTacToePresenter extends TurnBasedGamePresenter
     protected function streamParams(): array
     {
         return [
-            'markUrls' => array_map(fn (int $cell): string => $this->link('mark!', [
+            'markUrls' => array_map(fn (int $cell): PerLocale => $this->streamLink('mark!', [
                 'room' => $this->room,
                 'cell' => $cell,
             ]), range(0, 8)),
-            'rematchUrl' => $this->link('rematch!', [
+            'rematchUrl' => $this->streamLink('rematch!', [
                 'room' => $this->room,
             ]),
-            'nudgeUrl' => $this->link('nudge!', [
+            'nudgeUrl' => $this->streamLink('nudge!', [
                 'room' => $this->room,
             ]),
         ];
@@ -62,7 +63,7 @@ final class TicTacToePresenter extends TurnBasedGamePresenter
             'markUrls' => $this->template->markUrls,
             'rematchUrl' => $this->template->rematchUrl,
             'nudgeUrl' => $this->template->nudgeUrl,
-        ] = $this->streamParams();
+        ] = PerLocale::resolve($this->streamParams(), $this->translator->getLocale());
     }
 
     #[RateLimit(name: 'play')]

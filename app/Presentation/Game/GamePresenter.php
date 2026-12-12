@@ -20,6 +20,7 @@ use Nette\Security\SimpleIdentity;
 use Raneomik\NettePWA\Push\Notification;
 use Raneomik\NettePWA\Push\PushSender;
 use Raneomik\NetteRateLimiter\RateLimiter;
+use Raneomik\NetteRealtimeContracts\Locale\PerLocale;
 use Tracy\Debugger;
 
 /**
@@ -67,7 +68,7 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
     private const string NewRoomTtl = '1 hour';
 
     /**
-     * same shape as the router mask and TopicAccess (room/<id>): the generic route
+     * same shape as the router mask and the room topics (room/<id>): the generic route
      * (/game.rock-paper-scissors/game?room=…) and signal parameters bypass the router mask
      */
     private const string RoomId = '~^[A-Za-z0-9-]{1,64}$~D';
@@ -122,6 +123,19 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
     protected function streamParams(): array
     {
         return [];
+    }
+
+    /**
+     * a link in the locale it is delivered in: a stream is rendered once per locale (nette-mercure resolves it),
+     * so the opponent's buttons keep their language instead of taking the sender's (the persistent $locale).
+     * The page itself resolves it in its own locale (PerLocale::resolve())
+     * @param array<string, mixed> $args
+     */
+    protected function streamLink(string $destination, array $args): PerLocale
+    {
+        return new PerLocale(fn (string $locale): string => $this->link($destination, [
+            'locale' => $locale,
+        ] + $args));
     }
 
     /**
@@ -295,7 +309,7 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
         try {
             $failures = $this->push->send(
                 "player/{$playerId}",
-                fn (string $locale): Notification => new Notification(
+                new PerLocale(fn (string $locale): Notification => new Notification(
                     $this->translate(
                         'game.playerJoined',
                         [
@@ -311,7 +325,7 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
                         'room' => $room,
                         'locale' => null,
                     ]),
-                )
+                )),
             );
 
             foreach ($failures as $failure) {

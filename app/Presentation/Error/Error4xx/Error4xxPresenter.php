@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Presentation\Error\Error4xx;
 
-use App\Model\Exception\TooManyRequestsException;
 use Nette;
 use Nette\Application\Attributes\Requires;
+use Raneomik\NetteRateLimiter\Exception\TooManyRequestsException;
 
 /**
  * Handles 4xx HTTP error responses.
@@ -25,7 +25,7 @@ final class Error4xxPresenter extends Nette\Application\UI\Presenter
 		// count: picks the plural form
 		$this->template->transOptions = $exception instanceof TooManyRequestsException
 			? [
-			    'count' => $exception->retryAfter,
+			    'count' => $exception->getRetryAfter(),
 			]
 			: [];
 		$this->template->setFile($file);

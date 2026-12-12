@@ -5,6 +5,9 @@ Turbo.session.drive = false;
 document.addEventListener('DOMContentLoaded', async () => {
 
     const turboContainers = document.querySelectorAll('[data-turbo-listen]') as NodeListOf<HTMLElement>;
+    if (0 === turboContainers.length) {
+        return;
+    }
 
     // locale prefix: the router then sets the translator locale, so the JWT is granted for this page's localized topics
     const subUrl = new URL(`/${document.documentElement.lang}/subscribe`, window.origin);

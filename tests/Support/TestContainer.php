@@ -9,7 +9,7 @@ use Nette\Bootstrap\Configurator;
 use Nette\Database\Connection;
 use Nette\DI\Container;
 use Nette\Http\IRequest;
-use Raneomik\NetteMercure\BroadcasterInterface;
+use Raneomik\NetteMercure\Broadcaster;
 
 final class TestContainer
 {
@@ -21,7 +21,7 @@ final class TestContainer
     /**
      * the app container (class compiled once) with the given HTTP request and broadcaster, replaced before anything uses them
      */
-    public static function create(string $dbFile, IRequest $httpRequest, BroadcasterInterface $broadcaster): Container
+    public static function create(string $dbFile, IRequest $httpRequest, Broadcaster $broadcaster): Container
     {
         $configurator = new Configurator();
         new Bootstrap($configurator)->prepare();

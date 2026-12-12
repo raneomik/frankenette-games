@@ -5,16 +5,19 @@
     <div class="hero">
         <div class="hero-content text-center">
             <div class="max-w-xxl">
-                <h1 class="hidden">{_'home.title'}</h1>
-                <p class="m-3">{_'home.intro'}</p>
+                <h1 class="text-3xl">{_'home.title'}</h1>
+                <p class="text-sm m-3">{_'home.intro'}</p>
             </div>
         </div>
     </div>
 
-    <div class="flex justify-center text-center my-10">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <a n:href=":Game:RockPaperScissors:default" class="btn btn-primary">
-                {_'home.play'}
+    {* 2 then 1 centered, every card the width of a column; the whole card is the link *}
+    {var $card = 'card stitched bg-base-200 transition-colors hover:bg-base-300 focus-visible:bg-base-300'}
+    {var $label = 'card-body h-25 flex-row flex-wrap items-center justify-center gap-2 text-lg font-bold'}
+    <div class="flex justify-center text-center my-15 px-4">
+        <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+            <a n:href=":Game:RockPaperScissors:default" class="{$card}">
+                <span class="{$label}">{_'home.play'}</span>
             </a>
 
             {capture $cross}
@@ -23,19 +26,19 @@
             {capture $round}
                 {include tRoot('_icon/tttMark.svg.latte'), symbol: O, size: 'size-5 shrink-0', color: 'text-error'}
             {/capture}
-            <a n:href=":Game:TicTacToe:default" class="btn btn-secondary">
-                {_'home.playTicTacToe', [cross => $cross, round => $round]|noescape}
+            <a n:href=":Game:TicTacToe:default" class="{$card}">
+                <span class="{$label}">{_'home.playTicTacToe', [cross => $cross, round => $round]|noescape}</span>
             </a>
 
-            <a n:href=":Game:Farkle:default" class="btn btn-primary sm:col-span-2 w-xs m-auto">
-                {capture $one}{include tRoot('_icon/die.svg.latte'), face: 1, size: 'size-5', color: 'text-secondary'}{/capture}
-                {capture $five}{include tRoot('_icon/die.svg.latte'), face: 5, size: 'size-5', color: 'text-secondary'}{/capture}
-                {_'home.playFarkle', [one => $one, five => $five]|noescape}
+            {capture $one}{include tRoot('_icon/die.svg.latte'), face: 1, size: 'size-5 shrink-0', color: 'text-secondary'}{/capture}
+            {capture $five}{include tRoot('_icon/die.svg.latte'), face: 5, size: 'size-5 shrink-0', color: 'text-secondary'}{/capture}
+            <a n:href=":Game:Farkle:default" class="{$card} sm:col-span-2 sm:w-[calc(50%-0.5rem)] sm:justify-self-center">
+                <span class="{$label}">{_'home.playFarkle', [one => $one, five => $five]|noescape}</span>
             </a>
         </div>
     </div>
 
-    <p class="text-center text-sm">
+    <p class="text-center text-sm mt-20">
         {capture $engineLink}
             <a href="//github.com/raneomik/frankenette"
                target="_blank"

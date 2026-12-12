@@ -2,6 +2,8 @@ close: Fermer
 language: Langue
 lightTheme: Thème clair
 source: Code source sur GitHub
+author: Auteur
+parent: Page parente
 backHome: Retour à l'accueil
 copy: Copier
 copied: "copié\u202F!"

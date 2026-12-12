@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Model\Service;
 
-use Raneomik\NetteMercure\BroadcasterInterface;
+use Raneomik\NetteMercure\Broadcaster;
 
 final readonly class Messenger
 {
     public function __construct(
-        private BroadcasterInterface $broadcaster,
+        private Broadcaster $broadcaster,
     ) {
     }
 

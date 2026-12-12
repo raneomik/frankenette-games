@@ -20,6 +20,7 @@ left: est parti.
 nudge: "📳 Wizz"
 nudgeSent: Wizz envoyé.
 noNudge: Personne à wizzer pour l'instant.
+nudgeTooSoon: 'Un wizz à la fois : patientez un peu.'
 nudgedYou: "t'envoie un wizz\u202F: à toi de jouer\u202F!"
 nudgeTitle: "Wizz\u202F! %username% t'attend"
 nudgeBody: C'est à toi de jouer.

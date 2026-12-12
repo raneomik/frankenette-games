@@ -29,15 +29,16 @@
     "nette/utils": "^4.0",
     "latte/latte": "^3.0",
     "tracy/tracy": "^2.10",
-    "raneomik/nette-mercure": "^0.7",
+    "raneomik/nette-mercure": "^0.8.1",
     "navisborealis/wonderwords-php": "^1.4",
     "fakerphp/faker": "^1.24",
     "minishlink/web-push": "^11.0",
     "nyholm/psr7": "^1.8",
-    "raneomik/nette-pwa": "^0.1",
+    "raneomik/nette-pwa": "^0.2.1",
     "contributte/translation": "^2.0",
     "raneomik/nette-rate-limiter": "^0.1",
-    "raneomik/nette-frankenphp-runtime": "^0.1"
+    "raneomik/nette-frankenphp-runtime": "^0.1",
+    "raneomik/nette-realtime-contracts": "^0.2"
   },
   "require-dev": {
     "nette/tester": "^2.5",

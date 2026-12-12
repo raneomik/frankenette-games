@@ -11,6 +11,7 @@ use App\Model\Game\Farkle\Value\FarkleView;
 use App\Presentation\Game\TurnBasedGamePresenter;
 use Nette\Application\Attributes\Requires;
 use Raneomik\NetteRateLimiter\Attribute\RateLimit;
+use Raneomik\NetteRealtimeContracts\Locale\PerLocale;
 
 /**
  * @extends TurnBasedGamePresenter<FarkleState, FarkleView>
@@ -35,19 +36,19 @@ final class FarklePresenter extends TurnBasedGamePresenter
     protected function streamParams(): array
     {
         return [
-            'rollUrl' => $this->link('roll!', [
+            'rollUrl' => $this->streamLink('roll!', [
                 'room' => $this->room,
             ]),
-            'bankUrl' => $this->link('bank!', [
+            'bankUrl' => $this->streamLink('bank!', [
                 'room' => $this->room,
             ]),
-            'pickupUrl' => $this->link('pickup!', [
+            'pickupUrl' => $this->streamLink('pickup!', [
                 'room' => $this->room,
             ]),
-            'rematchUrl' => $this->link('rematch!', [
+            'rematchUrl' => $this->streamLink('rematch!', [
                 'room' => $this->room,
             ]),
-            'nudgeUrl' => $this->link('nudge!', [
+            'nudgeUrl' => $this->streamLink('nudge!', [
                 'room' => $this->room,
             ]),
         ];
@@ -69,7 +70,7 @@ final class FarklePresenter extends TurnBasedGamePresenter
             'pickupUrl' => $this->template->pickupUrl,
             'rematchUrl' => $this->template->rematchUrl,
             'nudgeUrl' => $this->template->nudgeUrl,
-        ] = $this->streamParams();
+        ] = PerLocale::resolve($this->streamParams(), $this->translator->getLocale());
     }
 
     #[RateLimit(name: 'play')]

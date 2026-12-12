@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e59317ee649fcb4e31b048cf72743ea0",
+    "content-hash": "d26b58337b9e992059190e3c36bf3848",
     "packages": [
         {
             "name": "brick/math",
@@ -2554,16 +2554,16 @@
         },
         {
             "name": "raneomik/nette-mercure",
-            "version": "v0.7.1",
+            "version": "v0.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/raneomik/nette-mercure.git",
-                "reference": "dc84318bfa86213aed7524b6a2d93c12b0189892"
+                "reference": "5de3b919febf2dcd79908907565403f009d76b77"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/raneomik/nette-mercure/zipball/dc84318bfa86213aed7524b6a2d93c12b0189892",
-                "reference": "dc84318bfa86213aed7524b6a2d93c12b0189892",
+                "url": "https://api.github.com/repos/raneomik/nette-mercure/zipball/5de3b919febf2dcd79908907565403f009d76b77",
+                "reference": "5de3b919febf2dcd79908907565403f009d76b77",
                 "shasum": ""
             },
             "require": {
@@ -2572,11 +2572,14 @@
                 "nette/http": "^3.4",
                 "nette/schema": "^1.4",
                 "php": ">=8.3",
+                "raneomik/nette-realtime-contracts": "^0.2",
                 "symfony/mercure": "^0.9",
                 "web-token/jwt-library": "^4.2"
             },
             "require-dev": {
                 "contributte/translation": "^2.0",
+                "ext-dom": "*",
+                "ext-mbstring": "*",
                 "infection/infection": "^0.35.8",
                 "latte/latte": "^3.1",
                 "nette/application": "^3.3",
@@ -2634,23 +2637,23 @@
             ],
             "support": {
                 "issues": "https://github.com/raneomik/nette-mercure/issues",
-                "source": "https://github.com/raneomik/nette-mercure/tree/v0.7.1"
+                "source": "https://github.com/raneomik/nette-mercure/tree/v0.8.1"
             },
-            "time": "2026-11-15T00:35:02+00:00",
-            "published-time": "2026-11-15T01:14:49+00:00"
+            "time": "2026-12-12T02:11:55+00:00",
+            "published-time": "2026-12-12T02:16:27+00:00"
         },
         {
             "name": "raneomik/nette-pwa",
-            "version": "v0.1.3",
+            "version": "v0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/raneomik/nette-pwa.git",
-                "reference": "f2baaf09d63fae203724169a4dc833fbb8224975"
+                "reference": "54feabcd4bc1c969c46b5653178dbb2779d2ab8b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/raneomik/nette-pwa/zipball/f2baaf09d63fae203724169a4dc833fbb8224975",
-                "reference": "f2baaf09d63fae203724169a4dc833fbb8224975",
+                "url": "https://api.github.com/repos/raneomik/nette-pwa/zipball/54feabcd4bc1c969c46b5653178dbb2779d2ab8b",
+                "reference": "54feabcd4bc1c969c46b5653178dbb2779d2ab8b",
                 "shasum": ""
             },
             "require": {
@@ -2659,7 +2662,8 @@
                 "nette/http": "^3.3",
                 "nette/schema": "^1.4",
                 "nette/utils": "^4.0",
-                "php": ">=8.3"
+                "php": ">=8.3",
+                "raneomik/nette-realtime-contracts": "^0.2"
             },
             "require-dev": {
                 "contributte/translation": "^2.0",
@@ -2722,23 +2726,23 @@
             ],
             "support": {
                 "issues": "https://github.com/raneomik/nette-pwa/issues",
-                "source": "https://github.com/raneomik/nette-pwa/tree/v0.1.3"
+                "source": "https://github.com/raneomik/nette-pwa/tree/v0.2.1"
             },
-            "time": "2026-12-09T13:47:35+00:00",
-            "published-time": "2026-12-09T15:01:22+00:00"
+            "time": "2026-12-12T02:10:08+00:00",
+            "published-time": "2026-12-12T02:13:01+00:00"
         },
         {
             "name": "raneomik/nette-rate-limiter",
-            "version": "v0.1.0",
+            "version": "v0.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/raneomik/nette-rate-limiter.git",
-                "reference": "534434ae342d32f578f9fef8cfd3f13823598a2c"
+                "reference": "1c59ad732bf8d4d4872e820845cffc574cd5721e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/raneomik/nette-rate-limiter/zipball/534434ae342d32f578f9fef8cfd3f13823598a2c",
-                "reference": "534434ae342d32f578f9fef8cfd3f13823598a2c",
+                "url": "https://api.github.com/repos/raneomik/nette-rate-limiter/zipball/1c59ad732bf8d4d4872e820845cffc574cd5721e",
+                "reference": "1c59ad732bf8d4d4872e820845cffc574cd5721e",
                 "shasum": ""
             },
             "require": {
@@ -2806,10 +2810,68 @@
             ],
             "support": {
                 "issues": "https://github.com/raneomik/nette-rate-limiter/issues",
-                "source": "https://github.com/raneomik/nette-rate-limiter/tree/v0.1.0"
+                "source": "https://github.com/raneomik/nette-rate-limiter/tree/v0.1.1"
             },
-            "time": "2026-12-02T23:01:55+00:00",
-            "published-time": "2026-12-02T23:08:35+00:00"
+            "time": "2026-12-12T01:15:28+00:00",
+            "published-time": "2026-12-12T02:58:05+00:00"
+        },
+        {
+            "name": "raneomik/nette-realtime-contracts",
+            "version": "v0.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/raneomik/nette-realtime-contracts.git",
+                "reference": "ecfa236b0ef0daa18e851dd392bd37d5928130df"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/raneomik/nette-realtime-contracts/zipball/ecfa236b0ef0daa18e851dd392bd37d5928130df",
+                "reference": "ecfa236b0ef0daa18e851dd392bd37d5928130df",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.3"
+            },
+            "require-dev": {
+                "contributte/translation": "^2.0",
+                "infection/infection": "^0.35.8",
+                "nette/security": "^3.2",
+                "nette/tester": "^2.6",
+                "phpro/grumphp": "^2.23",
+                "phpstan/phpstan": "^2.1",
+                "raneomik/infection-tester-adapter": "^0.3.3",
+                "rector/rector": "^2.7",
+                "symplify/easy-coding-standard": "^13.3"
+            },
+            "suggest": {
+                "contributte/translation": "ContributteLocaleSwitcher: a LocaleSwitcher over its Translator",
+                "nette/security": "AllowedTopics: \"{user}\" for the id of the logged-in user"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Raneomik\\NetteRealtimeContracts\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Contracts shared by raneomik/nette-mercure and raneomik/nette-pwa: topic authorization, locale switching, per-locale values",
+            "homepage": "https://github.com/raneomik/nette-realtime-contracts",
+            "keywords": [
+                "contracts",
+                "localization",
+                "mercure",
+                "realtime",
+                "web-push"
+            ],
+            "support": {
+                "issues": "https://github.com/raneomik/nette-realtime-contracts/issues",
+                "source": "https://github.com/raneomik/nette-realtime-contracts/tree/v0.2.0"
+            },
+            "time": "2026-12-12T01:55:34+00:00",
+            "published-time": "2026-12-12T01:57:04+00:00"
         },
         {
             "name": "spomky-labs/base64url",
@@ -5132,16 +5194,16 @@
         },
         {
             "name": "symplify/easy-coding-standard",
-            "version": "13.3.25",
+            "version": "13.3.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ecsphp/ecs.git",
-                "reference": "ce1e98bedbc2d21923c421b33b4109c528c2a56d"
+                "reference": "467111eb0caee0b80167c75a4aef167c11c51b66"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ecsphp/ecs/zipball/ce1e98bedbc2d21923c421b33b4109c528c2a56d",
-                "reference": "ce1e98bedbc2d21923c421b33b4109c528c2a56d",
+                "url": "https://api.github.com/repos/ecsphp/ecs/zipball/467111eb0caee0b80167c75a4aef167c11c51b66",
+                "reference": "467111eb0caee0b80167c75a4aef167c11c51b66",
                 "shasum": ""
             },
             "require": {
@@ -5174,10 +5236,10 @@
             ],
             "support": {
                 "issues": "https://github.com/ecsphp/ecs/issues",
-                "source": "https://github.com/ecsphp/ecs/tree/13.3.25"
+                "source": "https://github.com/ecsphp/ecs/tree/13.3.26"
             },
-            "time": "2026-11-23T12:59:34+00:00",
-            "published-time": "2026-11-23T12:59:41+00:00"
+            "time": "2026-12-11T20:52:14+00:00",
+            "published-time": "2026-12-11T20:52:22+00:00"
         }
     ],
     "aliases": [],

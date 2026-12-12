@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Presentation\Subscribe;
 
-use App\Model\Service\TopicAccess;
 use Nette;
 use Nette\Application\Attributes\Parameter;
-use Raneomik\NetteMercure\SubscriberInterface;
+use Raneomik\NetteMercure\Subscriber;
+use Raneomik\NetteRealtimeContracts\Topic\TopicAuthorizer;
 
 /**
  * Issues the subscriber JWT for the topics a page listens to (assets/js/turbo-client.js):
- * only those the visitor may read (TopicAccess).
+ * only those the visitor may read ('mercure: topics').
  */
 final class SubscribePresenter extends Nette\Application\UI\Presenter
 {
@@ -25,8 +25,8 @@ final class SubscribePresenter extends Nette\Application\UI\Presenter
     public string|array $topics = [];
 
     public function __construct(
-        private readonly SubscriberInterface $subscriber,
-        private readonly TopicAccess $topicAccess,
+        private readonly Subscriber $subscriber,
+        private readonly TopicAuthorizer $topicAuthorizer,
     ) {
     }
 
@@ -38,7 +38,7 @@ final class SubscribePresenter extends Nette\Application\UI\Presenter
 
         $topics = array_values(array_unique(array_filter(
             (array) $this->topics,
-            fn (mixed $topic): bool => \is_string($topic) && $this->topicAccess->isAllowed($topic),
+            fn (mixed $topic): bool => \is_string($topic) && $this->topicAuthorizer->isAllowed($topic),
         )));
         if ([] === $topics) {
             $this->redirect('this');

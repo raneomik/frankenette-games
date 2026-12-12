@@ -20,6 +20,7 @@ left: left.
 nudge: "📳 Nudge"
 nudgeSent: Nudge sent.
 noNudge: Nobody to nudge right now.
+nudgeTooSoon: 'One nudge at a time: wait a little.'
 nudgedYou: "nudges you: your turn!"
 nudgeTitle: "Nudge! %username% is waiting for you"
 nudgeBody: It's your turn.

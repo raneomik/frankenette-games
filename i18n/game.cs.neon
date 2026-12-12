@@ -20,6 +20,7 @@ left: je pryč.
 nudge: "📳 Šťouchnout"
 nudgeSent: Šťouchnutí odesláno.
 noNudge: Teď není koho šťouchnout.
+nudgeTooSoon: 'Jedno šťouchnutí stačí, chvíli počkejte.'
 nudgedYou: "tě šťouchá: jsi na tahu!"
 nudgeTitle: "Šťouch! %username% na tebe čeká"
 nudgeBody: Jsi na tahu.

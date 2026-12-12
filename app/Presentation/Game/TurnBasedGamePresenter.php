@@ -11,6 +11,7 @@ use App\Model\Game\Engine\Value\TurnView;
 use Nette\Application\Attributes\Requires;
 use Raneomik\NettePWA\Push\Notification;
 use Raneomik\NetteRateLimiter\Attribute\RateLimit;
+use Raneomik\NetteRealtimeContracts\Locale\PerLocale;
 use Tracy\Debugger;
 
 /**
@@ -58,9 +59,9 @@ abstract class TurnBasedGamePresenter extends GamePresenter
 
     /**
      * a wizz to the opponent taking their time: a push notification (shown even with the game in front) and, on their
-     * open page, a toast and a shake; only on their turn, rate limited (nudge: one per NudgeAfter seconds)
+     * open page, a toast and a shake; only on their turn, rate limited (nudge: one per NudgeAfter seconds) once there is
+     * someone to wizz: a click off their turn costs nothing, and a refusal is a toast, not the 429 page
      */
-    #[RateLimit(name: 'nudge')]
     #[Requires(methods: 'POST')]
     public function handleNudge(string $room): void
     {
@@ -69,6 +70,8 @@ abstract class TurnBasedGamePresenter extends GamePresenter
 
         if (null === $target) {
             $this->flashMessage($this->translate('game.noNudge'), 'warning');
+        } elseif (! $this->rateLimiter->attempt('nudge')) {
+            $this->flashMessage($this->translate('game.nudgeTooSoon'), 'warning');
         } else {
             $this->messenger->toPlayer($target, __DIR__ . '/template/nudged.stream.latte', [
                 'player' => $this->username(),
@@ -143,7 +146,7 @@ abstract class TurnBasedGamePresenter extends GamePresenter
         try {
             $failures = $this->push->send(
                 "player/{$playerId}",
-                fn (string $locale): Notification => new Notification(
+                new PerLocale(fn (string $locale): Notification => new Notification(
                     $this->translate('game.nudgeTitle', [
                         'username' => $this->username(),
                     ], locale: $locale),
@@ -154,7 +157,7 @@ abstract class TurnBasedGamePresenter extends GamePresenter
                     ]),
                     tag: "nudge-{$room}",
                     always: true, // the game may be open in a background tab, or left in front while away
-                ),
+                )),
             );
 
             foreach ($failures as $failure) {

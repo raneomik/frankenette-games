@@ -2,10 +2,10 @@
 parameters:
 
 extensions:
-    mercure: Raneomik\NetteMercure\Bridge\DI\MercureExtension(%debugMode%)
+    mercure: Raneomik\NetteMercure\Bridge\DI\MercureExtension
     pwa: Raneomik\NettePWA\Bridge\DI\PWAExtension
     translation: Contributte\Translation\DI\TranslationExtension
-    rateLimiter: Raneomik\NetteRateLimiter\Bridge\DI\RateLimiterExtension(%debugMode%)
+    rateLimiter: Raneomik\NetteRateLimiter\Bridge\DI\RateLimiterExtension
    # packages of require-dev: config/dev.neon
 
 
@@ -77,6 +77,9 @@ mercure:
             clientId: %mercureIss%
 
     autoDiscovery: true
+    # who may listen to what (Mercure subscriptions and Web Push): rooms are public (the lobby lists them),
+    # "player/<id>" is the logged-in player's own
+    topics: [chat, 'room/*', 'player/{user}']
 
 
 # /manifest.webmanifest, /sw.js, /pwa/push/subscribe: POST on, DELETE off, PUT rotation (libs/nette-pwa)

@@ -96,20 +96,26 @@
 
     </main>
 
-{*    <script type="module">*}
-{*        const eventSource = new EventSource({mercure('test-topic', options: [addJwt => true])});*}
-
-{*        const containers = document.querySelectorAll('.mercure-container');*}
-{*        eventSource.onmessage = event => {*}
-{*            for (const container of containers) {*}
-{*                container.textContent = event.data;*}
-{*            }*}
-{*        }*}
-{*    </script>*}
     <footer class="footer footer-horizontal bg-neutral text-neutral-content items-center p-3">
         {block footer}
             <nav class="grid-flow-col gap-4 place-self-center justify-self-start">
-                <p>raneomik © {date('Y')}</p>
+                <p>
+                    <a href="https://github.com/raneomik"
+                       class="btn-ghost"
+                       target="_blank"
+                       aria-label="{_'app.author'}"
+                    >
+                        raneomik
+                    </a>
+                    © {date('Y')}</p>
+            </nav>
+            <nav class="grid-flow-col gap-4 place-self-center justify-self-between">
+                <a href="https://frankenette.raneomik.fr/{locale()}"
+                   class="btn-ghost"
+                   aria-label="{_'app.parent'}"
+                >
+                    frankenette
+                </a>
             </nav>
             <nav class="grid-flow-col gap-4 place-self-center justify-self-end">
                 <a href="https://github.com/raneomik/frankenette-games"

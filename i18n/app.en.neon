@@ -1,6 +1,8 @@
 close: Close
 language: Language
 lightTheme: Light theme
+author: Author
+parent: Parent page
 source: Source on GitHub
 backHome: Back to the home page
 copy: Copy
