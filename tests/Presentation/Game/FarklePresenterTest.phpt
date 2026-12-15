@@ -138,3 +138,16 @@ test('the dice ticked on my turn go live to the others, indices on the table onl
     Assert::same([0], $sent[0]['params']['selected']);
     Assert::same([], sent(move($players[1 - $turn], $room, 'select', ['0']), 'selected.stream.latte'));
 });
+
+test('three players: the board lists every seat with its score, the next to play highlighted', function (): void {
+    $a = player('a', 'Alice');
+    $room = newRoom($a);
+    $a->request('game', ['room' => $room]);
+    player('b', 'Bob')->request('game', ['room' => $room]);
+    $c = player('c', 'Carol');
+    $html = $c->request('game', ['room' => $room])->html();
+    Assert::notContains('farkle.', $html);
+    $seats = DomQuery::fromHtml($html)->find('ol li.badge');
+    Assert::same(['Alice 0', 'Bob 0', 'Carol 0'], array_map(fn ($li): string => preg_replace('~\s+~', ' ', trim(strip_tags((string) $li->asXML()))), $seats));
+    Assert::same('true', (string) $seats[0]['aria-current']);
+});

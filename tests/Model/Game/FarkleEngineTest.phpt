@@ -16,6 +16,7 @@ use App\Model\Game\Farkle\FarkleComputer;
 use App\Model\Game\Farkle\FarkleEngine;
 use App\Model\Game\Farkle\FarkleScore;
 use App\Model\Game\Farkle\FarkleState;
+use App\Model\Game\Farkle\Value\FarkleView;
 use App\Model\Game\Room\RoomFacade;
 use App\Model\Game\Room\Value\Player;
 use Random\Engine\Xoshiro256StarStar;
@@ -92,6 +93,14 @@ function banked(string $userId, array $kept): array
     return [$userId, 'banked', ['kept' => $kept]];
 }
 
+/**
+ * the score of the other seat of a duo
+ */
+function theirScore(FarkleView $view): int
+{
+    return array_values(array_filter($view->seats, fn (array $seat): bool => ! $seat['me']))[0]['score'];
+}
+
 function roll(array $keep = []): Move
 {
     return new Move('roll', ['keep' => $keep]);
@@ -161,7 +170,7 @@ test('a bank adds the turn to the score and passes the turn', function (): void 
     Assert::same(1000, $alice->myScore);
     Assert::false($alice->myTurn);
     $bob = $engine->view($state, 'b');
-    Assert::same(1000, $bob->theirScore);
+    Assert::same(1000, theirScore($bob));
     Assert::true($bob->myTurn);
     Assert::same([], $bob->dice);
 });
@@ -259,8 +268,9 @@ test('dice on the table need a keep; the first roll takes none; no bank before r
 
 test('not my turn, spectator, unknown move', function (): void {
     $engine = engine();
-    [$gamePlay] = room(Duo + ['c' => 'Carol']);
-    refused(fn () => $gamePlay->play($engine, 'r1', 'b', roll()), 'farkle.notYourTurn');
+    [$gamePlay, $store] = room(Duo + ['c' => 'Carol']);
+    $store->append('r1', new Event('rolled', 'a', ['kept' => [], 'dice' => [2, 3, 4, 6, 6, 2], 'seats' => ['a', 'b']])); // Carol arrived after the first roll
+    refused(fn () => $gamePlay->play($engine, 'r1', 'a', roll()), 'farkle.notYourTurn');
     refused(fn () => $gamePlay->play($engine, 'r1', 'c', roll()), 'farkle.spectator');
     refused(fn () => $gamePlay->play($engine, 'r1', 'a', new Move('cheat')), 'farkle.unknownMove');
     Assert::true($engine->view($gamePlay->state($engine, 'r1'), 'c')->spectator);
@@ -301,7 +311,7 @@ test('rematch only when over, the other seat starts', function (): void {
     $gamePlay->play($engine, 'r1', 'b', new Move('rematch'));
     $bob = $engine->view($gamePlay->state($engine, 'r1'), 'b');
     Assert::true($bob->myTurn);
-    Assert::same(0, $bob->theirScore);
+    Assert::same(0, theirScore($bob));
     refused(fn () => $gamePlay->play($engine, 'r1', 'a', roll()), 'farkle.notYourTurn');
 });
 
@@ -349,7 +359,7 @@ test('solo: my farkle stays shown after the computer played its turn', function 
     Assert::true($alice->myTurn);
     Assert::same('Alice', $alice->lastFarkle);
     Assert::same([2, 3, 4, 6, 6, 2], $alice->farkledDice); // still mine after the computer's turn
-    Assert::same(1000, $alice->theirScore);
+    Assert::same(1000, theirScore($alice));
 
     $state = $engine->apply($state, new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 2, 3, 4, 6, 6]]));
     Assert::null($engine->view($state, 'a')->lastFarkle); // my next roll clears it
@@ -463,7 +473,7 @@ test('taking over: the bank points start the turn, its dice are rolled; scoring 
     $lost = $engine->apply($state, new Event('rolled', 'b', ['kept' => [], 'dice' => [2, 3, 4], 'pickup' => true]));
     $alice = $engine->view($lost, 'a');
     Assert::same('Bob', $alice->lastFarkle);
-    Assert::same(0, $alice->theirScore);
+    Assert::same(0, theirScore($alice));
     Assert::same(1000, $alice->myScore);
     Assert::true($alice->myTurn);
     Assert::false($alice->canPickup); // nothing to take over after a farkle
@@ -526,4 +536,71 @@ test('the recap of a turn taken over says so: the points taken, then the rolls, 
     Assert::null($engine->view($next, 'b')->previousPickup); // Alice's turn in progress: no recap
 
     Assert::null($engine->view($offered, 'b')->previousPickup); // Alice's own turn was an ordinary one
+});
+
+test('three in the room before the first roll: all seated, the turn goes round', function (): void {
+    $engine = engine();
+    [$gamePlay, $store] = room(Duo + ['c' => 'Carol']);
+    $farkle = [2, 3, 4, 6, 6, 2];
+    $store->append('r1', new Event('rolled', 'a', ['kept' => [], 'dice' => $farkle, 'seats' => ['a', 'b', 'c']]));
+    $store->append('r1', new Event('rolled', 'b', ['kept' => [], 'dice' => $farkle]));
+
+    $state = $gamePlay->state($engine, 'r1');
+    Assert::same('c', $state->current());
+    $alice = $engine->view($state, 'a');
+    Assert::false($alice->solo);
+    Assert::same('Carol', $alice->currentName);
+    Assert::same([['Alice', true, false], ['Bob', false, false], ['Carol', false, true]], array_map(fn (array $seat): array => [$seat['name'], $seat['me'], $seat['current']], $alice->seats));
+
+    $store->append('r1', new Event('rolled', 'c', ['kept' => [], 'dice' => $farkle]));
+    Assert::same('a', $gamePlay->state($engine, 'r1')->current());
+});
+
+test('first roll seats the present humans, MaxSeats at most; the others watch', function (): void {
+    $engine = engine();
+    $players = [];
+    foreach (range(1, FarkleEngine::MaxSeats + 1) as $i) {
+        $players["p{$i}"] = "Player {$i}";
+    }
+    [$gamePlay] = room($players);
+    $state = $gamePlay->play($engine, 'r1', 'p1', roll());
+    Assert::same(array_slice(array_keys($players), 0, FarkleEngine::MaxSeats), $state->seats);
+    Assert::true($engine->view($state, 'p' . (FarkleEngine::MaxSeats + 1))->spectator);
+});
+
+test('a seated player leaves on their turn: their seat is out, the next one plays, scores stay', function (): void {
+    $engine = engine();
+    [$gamePlay, $store, $rooms] = room(Duo + ['c' => 'Carol']);
+    $store->append('r1', new Event('rolled', 'a', ['kept' => [], 'dice' => [1, 1, 1, 2, 3, 4], 'seats' => ['a', 'b', 'c']]));
+    $store->append('r1', new Event('banked', 'a', ['kept' => [0, 1, 2]])); // 1000, b to play
+    $store->append('r1', new Event('rolled', 'b', ['kept' => [], 'dice' => [1, 5, 2, 3, 4, 6]])); // b mid-turn
+    $rooms->leave('r1', 'b', 'page-b');
+
+    $carol = $engine->view($gamePlay->state($engine, 'r1'), 'c');
+    Assert::true($carol->myTurn);
+    Assert::same([], $carol->dice);
+    Assert::same(['Alice', 'Carol'], array_column($carol->seats, 'name'));
+
+    $state = $gamePlay->play($engine, 'r1', 'c', roll());
+    Assert::same(['a', 'c'], $state->seats);
+    Assert::same(1000, $state->score('a'));
+    Assert::same(['rolled', 'banked', 'rolled', 'seatLeft', 'rolled'], array_map(fn (Event $event): string => $event->type, $store->load('r1')));
+    refused(fn () => $gamePlay->play($engine, 'r1', 'a', roll()), 'farkle.notYourTurn');
+});
+
+test('a seated player leaves off their turn: the rotation skips them', function (): void {
+    $farkle = [2, 3, 4, 6, 6, 2];
+    $state = engine()->apply(folded(engine(), []), new Event('rolled', 'a', ['kept' => [], 'dice' => $farkle, 'seats' => ['a', 'b', 'c']])); // b to play
+    $state = engine()->apply($state, new Event('seatLeft', null, ['player' => 'a']));
+    Assert::same(['b', 'c'], $state->seats);
+    Assert::same('b', $state->current());
+    $state = engine()->apply($state, new Event('rolled', 'b', ['kept' => [], 'dice' => $farkle]));
+    Assert::same('c', $state->current());
+    $state = engine()->apply($state, new Event('rolled', 'c', ['kept' => [], 'dice' => $farkle]));
+    Assert::same('b', $state->current());
+});
+
+test('three players: each rematch starts on the next seat', function (): void {
+    Assert::same([0, 1, 2, 0], array_map(fn (int $match): int => FarkleState::starter(['a', 'b', 'c'], $match), [1, 2, 3, 4]));
+    Assert::same(0, FarkleState::starter(['a', FarkleEngine::Computer], 2));
 });

@@ -12,8 +12,8 @@ final readonly class FarkleState implements State
 {
     /**
      * @param list<Player> $players present in the room, in arrival order
-     * @param array{string, string}|null $seats the two seats of the match, fixed by its first roll
-     * @param int $turn 0 or 1: index in $seats of the player to play
+     * @param list<string>|null $seats the seats of the match, in playing order, fixed by its first roll
+     * @param int $turn index in $seats of the player to play
      * @param array<string, int> $scores userId => banked points
      * @param list<int> $dice on the table, [] at the start of a turn
      * @param int $diceLeft dice the next roll throws when nothing is on the table
@@ -43,7 +43,7 @@ final readonly class FarkleState implements State
     /**
      * @param list<int> $kept indices in the dice on the table, all scoring
      * @param list<int> $dice
-     * @param array{string, string} $seats used by the first roll of a match
+     * @param list<string> $seats used by the first roll of a match
      */
     public function withRoll(array $kept, array $dice, array $seats): self
     {
@@ -100,7 +100,7 @@ final readonly class FarkleState implements State
             'lastFarkle' => $this->keptFarkle(),
             'farkledDice' => null === $this->keptFarkle() ? [] : $this->farkledDice,
             'winner' => $won ? $current : null,
-            'turn' => $won ? $this->turn : 1 - $this->turn,
+            'turn' => $won ? $this->turn : $this->nextTurn(),
             'pickup' => ! $won && 0 < $left ? [
                 'points' => $this->turnPoints + $this->keptPoints($kept),
                 'dice' => $left,
@@ -109,7 +109,7 @@ final readonly class FarkleState implements State
     }
 
     /**
-     * @param array{string, string}|null $seats null: the first roll fixes them
+     * @param list<string>|null $seats null: the first roll fixes them
      */
     public function newMatch(int $matchNumber, ?array $seats = null): self
     {
@@ -117,12 +117,12 @@ final readonly class FarkleState implements State
     }
 
     /**
-     * the first seat starts, the second seat the next match; never the computer (nobody would trigger its turn)
-     * @param array{string, string} $seats
+     * the first seat starts, the next seat the next match, and so on; never the computer (nobody would trigger its turn)
+     * @param list<string> $seats
      */
     public static function starter(array $seats, int $matchNumber): int
     {
-        $turn = ($matchNumber - 1) % 2;
+        $turn = ($matchNumber - 1) % max(1, \count($seats));
 
         return FarkleEngine::Computer === $seats[$turn] ? 0 : $turn;
     }
@@ -226,8 +226,40 @@ final readonly class FarkleState implements State
             'diceLeft' => 6,
             'lastFarkle' => $kept ?? $this->current(),
             'farkledDice' => null === $kept ? $dice : $this->farkledDice,
-            'turn' => 1 - $this->turn,
+            'turn' => $this->nextTurn(),
             'pickup' => null,
         ]);
+    }
+
+    private function nextTurn(): int
+    {
+        return ($this->turn + 1) % \count((array) $this->seats);
+    }
+
+    /**
+     * a seated player left the room during the match: out of the rotation, their turn in progress is dropped, their score stays
+     */
+    public function withoutSeat(string $userId): self
+    {
+        $index = array_search($userId, (array) $this->seats, strict: true);
+        if (false === $index) {
+            return $this;
+        }
+
+        $seats = array_values(array_diff((array) $this->seats, [$userId]));
+        $wasCurrent = $index === $this->turn;
+        $self = clone ($this, [
+            'seats' => $seats,
+            // the next seat slides into the leaver's index
+            'turn' => ($index < $this->turn ? $this->turn - 1 : $this->turn) % max(1, \count($seats)),
+        ]);
+
+        return $wasCurrent ? clone ($self, [
+            'turnPoints' => 0,
+            'dice' => [],
+            'diceLeft' => 6,
+            'pickup' => null,
+            'log' => new FarkleTurnLog(previous: $this->log->previous),
+        ]) : $self;
     }
 }

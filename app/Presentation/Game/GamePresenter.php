@@ -251,9 +251,18 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
 
         $opponent = $this->rooms->opponent($room, $myId);
 
-        // the waiting player may have closed the tab: Mercure would not reach them
+        // the waiting players may have closed the tab: Mercure would not reach them
         if ($opponent instanceof Player) {
-            $this->notifyJoined($opponent->userId, $room);
+            $this->publishView($room, 'joined', $opponent->userId, [
+                // as seen by the opponent
+                'player' => $this->username(),
+            ]);
+
+            foreach ($this->rooms->players($room) as $player) {
+                if ($player->userId !== $myId) {
+                    $this->notifyJoined($player->userId, $room);
+                }
+            }
         }
 
         $this->refreshWaitingRoomList();
@@ -297,15 +306,10 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
     }
 
     /**
-     * never throws: a push failure must not break the arrival in the room
+     * push to a player already in the room; never throws: a push failure must not break the arrival in the room
      */
     private function notifyJoined(string $playerId, string $room): void
     {
-        $this->publishView($room, 'joined', $playerId, [
-            // as seen by the opponent
-            'player' => $this->username(),
-        ]);
-
         try {
             $failures = $this->push->send(
                 "player/{$playerId}",

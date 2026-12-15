@@ -67,7 +67,7 @@ what a player could not (the Rock · Paper · Scissors solo round is only drawn,
 on their own, and swapped for a fixed one in the engine's tests.
 
 `tests/Support/CounterEngine.php` is the smallest engine; `RockPaperScissorsEngine` a simultaneous one,
-`TicTacToeEngine` a turn-based one (stable seats, matches via `matchNumber`), `FarkleEngine` one with dice drawn
+`TicTacToeEngine` a turn-based one (stable seats, matches via `matchNumber`), `FarkleEngine` one for 2 to 6 players with dice drawn
 in `decide()` and stored in the events, so that replaying a room gives the same game. Their computers:
 `RockPaperScissorsComputer` (random), `TicTacToeComputer` (minimax), `FarkleComputer` (when to bank, when to take over).
 A presenter can override `arrived()` to react to a player entering the room; turn-based ones extend

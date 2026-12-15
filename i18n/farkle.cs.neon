@@ -34,6 +34,7 @@ farkledPickup: "Smůla! %player% přichází o tah i o %pickup% převzatých bod
 myFarkle: "Smůla! Přicházíš o tah."
 yourTurn: "Jsi na tahu: hoď kostkami a označ ty, které chceš odložit."
 theirTurn: "%player% hází…"
+scores: "Skóre"
 win: "Vyhrál(a) jsi!"
 lose: "Prohrál(a) jsi."
 rematch: Odveta

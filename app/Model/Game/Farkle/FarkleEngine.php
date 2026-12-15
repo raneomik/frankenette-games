@@ -26,6 +26,8 @@ final readonly class FarkleEngine implements GameEngine
 
     public const int OpeningPoints = 1000;
 
+    public const int MaxSeats = 6;
+
     /**
      * @var ComputerPlayer<FarkleState>
      */
@@ -48,7 +50,7 @@ final readonly class FarkleEngine implements GameEngine
 
     public function seats(): Seats
     {
-        return new Seats(2, 2);
+        return new Seats(2, self::MaxSeats);
     }
 
     public function start(array $players): State
@@ -75,8 +77,9 @@ final readonly class FarkleEngine implements GameEngine
             return [$started, ...$this->decide($this->apply($state, $started), $playerId, $move)];
         }
 
-        $event = $this->turnEvent($state, $playerId, $move->type, $move->payload['keep'] ?? null);
-        $events = [$event];
+        $events = $this->leavers($state);
+        $state = $this->fold($state, $events);
+        $events[] = $event = $this->turnEvent($state, $playerId, $move->type, $move->payload['keep'] ?? null);
         $state = $this->apply($state, $event);
 
         while (! $state->isOver() && self::Computer === $state->current()) {
@@ -99,6 +102,7 @@ final readonly class FarkleEngine implements GameEngine
                 ->withTurnRecord($state, (string) $event->playerId, $kept, $dice),
             'banked' => $state->withBank($kept)
                 ->withTurnRecord($state, (string) $event->playerId, $kept, dice: null),
+            'seatLeft' => $state->withoutSeat((string) ($event->payload['player'] ?? '')),
             'matchStarted' => $state->newMatch($event->matchNumber, isset($event->payload['seats']) ? $this->eventSeats($state, $event) : null),
             default => $state,
         };
@@ -111,10 +115,12 @@ final readonly class FarkleEngine implements GameEngine
             return new FarkleView(myTurn: true, canRoll: true, myName: $state->username($viewerId), solo: true, waiting: true);
         }
 
+        // as the next move will see it: the seats of those who left are out
+        $state = $this->fold($state, $this->leavers($state));
         $seats = $this->seatsOf($state);
         $seated = \in_array($viewerId, $seats, strict: true);
-        $me = $seated ? $viewerId : (string) $seats[0];
-        $opponent = $seats[0] === $me ? $seats[1] : $seats[0];
+        $me = $seated ? $viewerId : (string) ($seats[0] ?? '');
+        $current = $state->current() ?? $seats[FarkleState::starter($seats, $state->matchNumber)] ?? null;
         $myTurn = $seated && $this->mayMove($state, $viewerId);
         $previous = $state->log->previousFor($viewerId);
         // offered at the start of my turn only: my first roll, a take-over or not, ends it
@@ -128,18 +134,23 @@ final readonly class FarkleEngine implements GameEngine
             canRoll: $myTurn,
             canBank: $myTurn && [] !== $state->dice,
             myScore: $state->score($me),
-            theirScore: null === $opponent ? 0 : $state->score($opponent),
             myName: $state->username($me),
-            theirName: null === $opponent ? null : $state->username($opponent),
+            seats: array_map(static fn (string $seat): array => [
+                'name' => $state->username($seat),
+                'score' => $state->score($seat),
+                'me' => $seat === $me,
+                'current' => $seat === $current,
+            ], $seats),
+            currentName: null === $current ? null : $state->username($current),
             lastFarkle: null === $state->lastFarkle ? null : ($state->username($state->lastFarkle) ?? ''),
             myFarkle: null !== $state->lastFarkle && $state->lastFarkle === $viewerId,
             farkledDice: $state->farkledDice,
             outcome: $state->isOver() && $seated ? ($state->winner === $viewerId ? Result::Win : Result::Lose) : null,
             canRematch: $state->isOver() && $seated,
-            solo: self::Computer === $opponent,
+            solo: \in_array(self::Computer, $seats, strict: true),
             spectator: ! $seated,
             waiting: [] === array_diff($state->humans(), [$viewerId]),
-            previousPlayer: null === $previous ? null : ($state->username($previous->player) ?? ''),
+            previousPlayer: $previous instanceof \App\Model\Game\Farkle\Value\FinishedTurn ? $state->username($previous->player) ?? '' : (null),
             previousRolls: $previous->rolls ?? [],
             previousBanked: $previous?->banked,
             keepPoints: $myTurn && [] !== $state->dice ? FarkleScore::selections($state->dice) : [], // the board's live turn counter looks the ticked dice up here: the rules stay on the server
@@ -249,7 +260,7 @@ final readonly class FarkleEngine implements GameEngine
     private function rematch(FarkleState $state, string $playerId): array
     {
         $seated = null !== $state->seats && \in_array($playerId, $state->seats, strict: true);
-        $arrivedDuringSolo = null !== $state->seats && self::Computer === $state->seats[1] && ! $seated && $state->isPresent($playerId);
+        $arrivedDuringSolo = null !== $state->seats && \in_array(self::Computer, $state->seats, strict: true) && ! $seated && $state->isPresent($playerId);
         if ((! $state->isOver() || ! $seated) && ! $arrivedDuringSolo) {
             throw new IllegalMove('farkle.noRematch');
         }
@@ -258,8 +269,9 @@ final readonly class FarkleEngine implements GameEngine
     }
 
     /**
-     * the seats of the match, or the ones its first roll will fix: the first two present humans, the computer for a missing second
-     * @return array{string|null, string|null}
+     * the seats of the match, or the ones its first roll will fix: the present humans (MaxSeats at most), the computer
+     * with a lone human, none in an empty room
+     * @return list<string>
      */
     private function seatsOf(FarkleState $state): array
     {
@@ -267,9 +279,40 @@ final readonly class FarkleEngine implements GameEngine
             return $state->seats;
         }
 
-        $humans = $state->humans();
+        $humans = \array_slice($state->humans(), 0, self::MaxSeats);
 
-        return [$humans[0] ?? null, $humans[1] ?? self::Computer];
+        return 1 === \count($humans) ? [$humans[0], self::Computer] : $humans;
+    }
+
+    /**
+     * a seatLeft for each seated human no longer in the room: the rotation skips them
+     * (presence is not replayed, the events are: once written, the seat stays out even if they come back)
+     * @return list<Event>
+     */
+    private function leavers(FarkleState $state): array
+    {
+        if (null === $state->seats || $state->isOver()) {
+            return [];
+        }
+
+        return array_values(array_map(
+            static fn (string $seat): Event => new Event('seatLeft', playerId: null, payload: [
+                'player' => $seat,
+            ], matchNumber: $state->matchNumber),
+            array_filter($state->seats, static fn (string $seat): bool => self::Computer !== $seat && ! $state->isPresent($seat)),
+        ));
+    }
+
+    /**
+     * @param list<Event> $events
+     */
+    private function fold(FarkleState $state, array $events): FarkleState
+    {
+        foreach ($events as $event) {
+            $state = $this->apply($state, $event);
+        }
+
+        return $state;
     }
 
     private function mayMove(FarkleState $state, string $playerId): bool
@@ -284,11 +327,11 @@ final readonly class FarkleEngine implements GameEngine
 
         $seats = $this->seatsOf($state);
 
-        return null !== $seats[0] && $playerId === $seats[FarkleState::starter([$seats[0], (string) $seats[1]], $state->matchNumber)];
+        return [] !== $seats && $playerId === $seats[FarkleState::starter($seats, $state->matchNumber)];
     }
 
     /**
-     * the player's human opponent left during a match that has started and is not over
+     * every other seat of a match between humans, started and not over, has left the room: the player is alone
      */
     private function isAbandoned(FarkleState $state, string $playerId): bool
     {
@@ -296,18 +339,16 @@ final readonly class FarkleEngine implements GameEngine
             return false;
         }
 
-        $opponent = $state->seats[0] === $playerId ? $state->seats[1] : $state->seats[0];
+        $others = array_diff($state->seats, [$playerId]);
 
-        return self::Computer !== $opponent && ! $state->isPresent($opponent);
+        return ! \in_array(self::Computer, $others, strict: true) && [] === array_filter($others, $state->isPresent(...));
     }
 
     /**
-     * @return array{string, string}
+     * @return list<string>
      */
     private function eventSeats(FarkleState $state, Event $event): array
     {
-        $seats = (array) ($event->payload['seats'] ?? $state->seats ?? []);
-
-        return [(string) ($seats[0] ?? ''), (string) ($seats[1] ?? '')];
+        return array_values(array_map(strval(...), (array) ($event->payload['seats'] ?? $state->seats ?? [])));
     }
 }

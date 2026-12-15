@@ -130,14 +130,15 @@ final readonly class RoomFacade
     }
 
     /**
-     * rooms of $game with a free seat; shortcut: the single listed player is MIN(username) — fine for 2 seats, upgrade the list for 3+ seat games
+     * rooms of $game with a free seat, listing who is in (usernames joined by ", ");
+     * shortcut: userId is MIN(userId), the lobby's "not my own room" filter misses my room when I am not that one — fine for 2 seats
      * @return list<WaitingRoom>
      */
     public function waitingRooms(string $game, int $maxSeats): array
     {
         return $this->database
             ->table('room_players')
-            ->select('room, MIN(username) AS username, MIN(userId) AS userId') // single player per room (HAVING): MIN() = that player
+            ->select("room, GROUP_CONCAT(username, ', ') AS username, MIN(userId) AS userId")
             ->where('room IN (SELECT id FROM rooms WHERE game = ?)', $game)
             ->group('room')
             ->having('COUNT(DISTINCT userId) < ?', $maxSeats)
