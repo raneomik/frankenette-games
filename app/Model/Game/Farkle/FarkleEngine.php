@@ -13,6 +13,7 @@ use App\Model\Game\Engine\Value\Move;
 use App\Model\Game\Engine\Value\Result;
 use App\Model\Game\Engine\Value\Seats;
 use App\Model\Game\Farkle\Value\FarkleView;
+use App\Model\Game\Farkle\Value\FinishedTurn;
 use Random\Randomizer;
 
 /**
@@ -121,6 +122,9 @@ final readonly class FarkleEngine implements GameEngine
         $seated = \in_array($viewerId, $seats, strict: true);
         $me = $seated ? $viewerId : (string) ($seats[0] ?? '');
         $current = $state->current() ?? $seats[FarkleState::starter($seats, $state->matchNumber)] ?? null;
+        // from me on, in playing order: I keep the left, the others follow as they will play after me
+        $mine = (int) array_search($me, $seats, strict: true);
+        $fromMe = [...\array_slice($seats, $mine), ...\array_slice($seats, 0, $mine)];
         $myTurn = $seated && $this->mayMove($state, $viewerId);
         $previous = $state->log->previousFor($viewerId);
         // offered at the start of my turn only: my first roll, a take-over or not, ends it
@@ -140,7 +144,7 @@ final readonly class FarkleEngine implements GameEngine
                 'score' => $state->score($seat),
                 'me' => $seat === $me,
                 'current' => $seat === $current,
-            ], $seats),
+            ], $fromMe),
             currentName: null === $current ? null : $state->username($current),
             lastFarkle: null === $state->lastFarkle ? null : ($state->username($state->lastFarkle) ?? ''),
             myFarkle: null !== $state->lastFarkle && $state->lastFarkle === $viewerId,
@@ -150,7 +154,7 @@ final readonly class FarkleEngine implements GameEngine
             solo: \in_array(self::Computer, $seats, strict: true),
             spectator: ! $seated,
             waiting: [] === array_diff($state->humans(), [$viewerId]),
-            previousPlayer: $previous instanceof \App\Model\Game\Farkle\Value\FinishedTurn ? $state->username($previous->player) ?? '' : (null),
+            previousPlayer: $previous instanceof FinishedTurn ? ($state->username($previous->player) ?? '') : null,
             previousRolls: $previous->rolls ?? [],
             previousBanked: $previous?->banked,
             keepPoints: $myTurn && [] !== $state->dice ? FarkleScore::selections($state->dice) : [], // the board's live turn counter looks the ticked dice up here: the rules stay on the server

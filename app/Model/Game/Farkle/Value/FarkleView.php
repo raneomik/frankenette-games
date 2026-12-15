@@ -14,7 +14,7 @@ final readonly class FarkleView implements TurnView
 {
     /**
      * @param list<int> $dice on the table
-     * @param list<array{name: string|null, score: int, me: bool, current: bool}> $seats in playing order, name null: the computer
+     * @param list<array{name: string|null, score: int, me: bool, current: bool}> $seats in playing order from the viewer's (from the first seat for a spectator), name null: the computer
      * @param list<int> $farkledDice
      * @param list<array{dice: list<int>, kept: list<int>}> $previousRolls the previous player's turn, roll by roll
      * @param list<int|null> $keepPoints points of each selection of the dice, by bit mask (bit i = die i), null: a die does not score; [] when not my turn

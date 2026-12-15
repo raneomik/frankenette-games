@@ -249,20 +249,17 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
 
         $this->arrived($room, $myId);
 
-        $opponent = $this->rooms->opponent($room, $myId);
-
-        // the waiting players may have closed the tab: Mercure would not reach them
-        if ($opponent instanceof Player) {
-            $this->publishView($room, 'joined', $opponent->userId, [
-                // as seen by the opponent
+        $others = array_filter($this->rooms->players($room), static fn (Player $player): bool => $player->userId !== $myId);
+        if ([] !== $others) {
+            // as seen by the last one in before me (one stream to everyone for the turn-based games)
+            $this->publishView($room, 'joined', end($others)->userId, [
                 'player' => $this->username(),
             ]);
+        }
 
-            foreach ($this->rooms->players($room) as $player) {
-                if ($player->userId !== $myId) {
-                    $this->notifyJoined($player->userId, $room);
-                }
-            }
+        // the waiting players may have closed the tab: Mercure would not reach them
+        foreach ($others as $player) {
+            $this->notifyJoined($player->userId, $room);
         }
 
         $this->refreshWaitingRoomList();
