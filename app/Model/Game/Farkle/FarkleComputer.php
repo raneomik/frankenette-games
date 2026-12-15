@@ -88,8 +88,12 @@ final readonly class FarkleComputer implements ComputerPlayer
         }
 
         return 0 === $best ? null : array_keys(
-            array_filter($dice,
-            static fn (int $index): bool => 0 !== ($best & (1 << $index)), ARRAY_FILTER_USE_KEY))
+            array_filter(
+                $dice,
+                static fn (int $index): bool => 0 !== ($best & (1 << $index)),
+                ARRAY_FILTER_USE_KEY,
+            )
+        )
         ;
     }
 
