@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d26b58337b9e992059190e3c36bf3848",
+    "content-hash": "db678d867a53df0b5299460e1e760c29",
     "packages": [
         {
             "name": "brick/math",
@@ -2554,16 +2554,16 @@
         },
         {
             "name": "raneomik/nette-mercure",
-            "version": "v0.8.1",
+            "version": "v0.8.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/raneomik/nette-mercure.git",
-                "reference": "5de3b919febf2dcd79908907565403f009d76b77"
+                "reference": "349235fc2edcfef033086874a312b2ac37402ae4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/raneomik/nette-mercure/zipball/5de3b919febf2dcd79908907565403f009d76b77",
-                "reference": "5de3b919febf2dcd79908907565403f009d76b77",
+                "url": "https://api.github.com/repos/raneomik/nette-mercure/zipball/349235fc2edcfef033086874a312b2ac37402ae4",
+                "reference": "349235fc2edcfef033086874a312b2ac37402ae4",
                 "shasum": ""
             },
             "require": {
@@ -2585,7 +2585,7 @@
                 "nette/application": "^3.3",
                 "nette/bootstrap": "^3.3",
                 "nette/security": "^3.2",
-                "nette/tester": "^2.6",
+                "nette/tester": "^2.7",
                 "phpro/grumphp": "^2.23",
                 "phpstan/extension-installer": "^1.4",
                 "phpstan/phpdoc-parser": "^2.3",
@@ -2637,10 +2637,10 @@
             ],
             "support": {
                 "issues": "https://github.com/raneomik/nette-mercure/issues",
-                "source": "https://github.com/raneomik/nette-mercure/tree/v0.8.1"
+                "source": "https://github.com/raneomik/nette-mercure/tree/v0.8.2"
             },
-            "time": "2026-12-12T02:11:55+00:00",
-            "published-time": "2026-12-12T02:16:27+00:00"
+            "time": "2026-12-15T22:19:35+00:00",
+            "published-time": "2026-12-15T22:22:56+00:00"
         },
         {
             "name": "raneomik/nette-pwa",
@@ -5135,16 +5135,16 @@
         },
         {
             "name": "rector/rector",
-            "version": "2.9.4",
+            "version": "2.9.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/rectorphp/rector.git",
-                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28"
+                "reference": "5e5402839363b6deee8d0ced59f6d6f84ac524f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/rectorphp/rector/zipball/7c28bf98472657d5ab645fcaeea680917727fd28",
-                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28",
+                "url": "https://api.github.com/repos/rectorphp/rector/zipball/5e5402839363b6deee8d0ced59f6d6f84ac524f5",
+                "reference": "5e5402839363b6deee8d0ced59f6d6f84ac524f5",
                 "shasum": ""
             },
             "require": {
@@ -5152,6 +5152,7 @@
                 "phpstan/phpstan": "^2.4"
             },
             "conflict": {
+                "driftingly/rector-laravel": "*",
                 "rector/rector-doctrine": "*",
                 "rector/rector-downgrade-php": "*",
                 "rector/rector-pest": "*",
@@ -5181,7 +5182,7 @@
             ],
             "support": {
                 "issues": "https://github.com/rectorphp/rector/issues",
-                "source": "https://github.com/rectorphp/rector/tree/2.9.4"
+                "source": "https://github.com/rectorphp/rector/tree/2.9.6"
             },
             "funding": [
                 {
@@ -5189,8 +5190,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T22:25:11+00:00",
-            "published-time": "2026-12-07T22:25:17+00:00"
+            "time": "2026-12-15T12:04:34+00:00",
+            "published-time": "2026-12-15T12:04:41+00:00"
         },
         {
             "name": "symplify/easy-coding-standard",
