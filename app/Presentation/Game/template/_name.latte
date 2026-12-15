@@ -1,0 +1,6 @@
+{* a player's name, cut with an ellipsis when too long, in full in a tooltip;
+   truncate clips (overflow: hidden): it goes inside, else it would hide the tooltip drawn around the box *}
+{parameters string $name, string $class = ''}
+<span class="min-w-0 cursor-pointer tooltip tooltip-bottom {$class}" data-tip="{$name}">
+    <span class="block truncate">{$name}</span>
+</span>

@@ -8,14 +8,14 @@
 <div class="card-body items-center gap-4 px-3 sm:px-6" n:attr="data-waiting: $state->waiting ?: null">
     <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
         <span class="flex min-w-0 items-center justify-end gap-2">
-            <span class="truncate">{$state->xName ?? $computer}</span>
+            {include tRoot('Game/template/_name.latte'), name: $state->xName ?? $computer}
             {include tRoot('_icon/tttMark.svg.latte'), symbol: X, size: 'size-5 shrink-0'}
         </span>
         <span n:if="!$state->solo && !$state->spectator && !$state->waiting" class="badge badge-neutral">{$state->myScore}&nbsp;–&nbsp;{$state->theirScore}</span>
         <span n:else class="text-sm opacity-60">{_'game.vs'}</span>
         <span class="flex min-w-0 items-center gap-2">
             {include tRoot('_icon/tttMark.svg.latte'), symbol: O, size: 'size-5 shrink-0'}
-            <span class="truncate">{$state->oName ?? $computer}</span>
+            {include tRoot('Game/template/_name.latte'), name: $state->oName ?? $computer}
         </span>
     </h2>
 

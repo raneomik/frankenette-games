@@ -249,11 +249,17 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
 
         $this->arrived($room, $myId);
 
-        $opponent = $this->rooms->opponent($room, $myId);
+        $others = array_filter($this->rooms->players($room), static fn (Player $player): bool => $player->userId !== $myId);
+        if ([] !== $others) {
+            // as seen by the last one in before me (one stream to everyone for the turn-based games)
+            $this->publishView($room, 'joined', end($others)->userId, [
+                'player' => $this->username(),
+            ]);
+        }
 
-        // the waiting player may have closed the tab: Mercure would not reach them
-        if ($opponent instanceof Player) {
-            $this->notifyJoined($opponent->userId, $room);
+        // the waiting players may have closed the tab: Mercure would not reach them
+        foreach ($others as $player) {
+            $this->notifyJoined($player->userId, $room);
         }
 
         $this->refreshWaitingRoomList();
@@ -297,15 +303,10 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
     }
 
     /**
-     * never throws: a push failure must not break the arrival in the room
+     * push to a player already in the room; never throws: a push failure must not break the arrival in the room
      */
     private function notifyJoined(string $playerId, string $room): void
     {
-        $this->publishView($room, 'joined', $playerId, [
-            // as seen by the opponent
-            'player' => $this->username(),
-        ]);
-
         try {
             $failures = $this->push->send(
                 "player/{$playerId}",

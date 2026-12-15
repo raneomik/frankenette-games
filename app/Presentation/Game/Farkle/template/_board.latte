@@ -4,16 +4,26 @@
 {var $computer = ('game.computer'|translate)}
 {* every zone keeps its size whatever the state: the table never moves *}
 <div class="card-body items-center gap-4 px-3 sm:px-6" n:attr="data-waiting: $state->waiting ?: null">
-    <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
-        {* truncate clips (overflow: hidden): it goes inside, else it would hide the tooltip drawn around the box *}
-        <span class="min-w-0 cursor-pointer text-right tooltip tooltip-bottom" n:attr="data-tip: $state->myName">
-            <span class="block truncate">{$state->myName}</span>
-        </span>
-        <span class="badge badge-neutral">{$state->myScore}&nbsp;–&nbsp;{$state->theirScore}</span>
-        <span class="min-w-0 cursor-pointer tooltip tooltip-bottom" n:attr="data-tip: $state->theirName ?? $computer">
-            <span class="block truncate">{$state->theirName ?? $computer}</span>
-        </span>
-    </h2>
+    {* 2 seats: me – them face to face (the seats start from mine); more: every seat in playing order, the one to play highlighted *}
+    {if count($state->seats) <= 2}
+        {var $them = $state->seats[1] ?? null}
+        <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
+            {include tRoot('Game/template/_name.latte'), name: (string) $state->myName, class: text-right}
+            <span class="badge badge-neutral">{$state->myScore}&nbsp;–&nbsp;{$them['score'] ?? 0}</span>
+            {include tRoot('Game/template/_name.latte'), name: $them['name'] ?? $computer}
+        </h2>
+    {else}
+        <h2 class="sr-only">{_'farkle.scores'}</h2>
+        <ol class="flex w-full flex-wrap justify-center gap-2">
+            <li n:foreach="$state->seats as $seat"
+                n:class="'badge gap-2 max-w-40', $seat['current'] ? badge-primary : badge-neutral, $seat['me'] ? font-bold"
+                n:attr="aria-current: $seat['current'] ? 'true' : null"
+            >
+                {include tRoot('Game/template/_name.latte'), name: $seat['name'] ?? $computer}
+                <span>{$seat['score']}</span>
+            </li>
+        </ol>
+    {/if}
 
     {* live turn total as dice are ticked (xfarkle-keep.ts); display: contents, the layout is the card's; Latte JSON-encodes arrays in data- attributes *}
     <x-farkle-keep
@@ -146,7 +156,7 @@
             {elseif $state->myTurn}
                 <span class="text-sm opacity-70 font-normal">{_'farkle.yourTurn'}</span>
             {elseif !$state->waiting}
-                {_'farkle.theirTurn', [player => $state->theirName ?? $computer]}
+                {_'farkle.theirTurn', [player => $state->currentName ?? $computer]}
             {/if}
     </p>
 

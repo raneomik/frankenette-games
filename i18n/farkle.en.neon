@@ -34,6 +34,7 @@ farkledPickup: "Farkle! %player% loses the turn and the %pickup% pts taken over.
 myFarkle: "Farkle! You lose your turn."
 yourTurn: "Your turn: roll the dice and tick those to set aside."
 theirTurn: "%player% is rolling…"
+scores: "Scores"
 win: You win!
 lose: You lose.
 rematch: Rematch
