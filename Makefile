@@ -1,6 +1,6 @@
 # Vars: PORT=<port> (default 8000), PROD=1 (prod image, no debug), e.g. make up PORT=9000 PROD=1
 .DEFAULT_GOAL := help
-.PHONY: help up start down restart build vendors php clear-logs clear-cache clean-docker migrate migration rollback certs pwa-icon monitor monitor-down ecs rector stan ts test ci assets.dev assets.build tag
+.PHONY: help up start down restart build vendors php clear-logs clear-cache clean-docker migrate migration rollback certs pwa-icon monitor monitor-down ecs rector stan ts test ci assets.dev assets.build tag template-diff
 
 PORT ?= 8000
 # docker compose reads these: dev overlay unless PROD=1, host uid/gid so files in vendor/ and var/ stay yours
@@ -85,6 +85,13 @@ assets.dev: ## Run dev npm script
 	@npm run dev
 assets.build: ## Build assets with npm build
 	@npm run build
+
+# this project started as a copy of frankenette: the files both have, to report fixes one way or the other
+TEMPLATE ?= ../frankenette
+template-diff: ## Files shared with ../frankenette (TEMPLATE=) that differ; file=<path> shows one diff
+	@if [ -n "$(file)" ]; then diff -u $(TEMPLATE)/$(file) $(file) || true; else \
+		cd $(TEMPLATE) && git ls-files app assets config tests .docker bin db compose.yml compose.dev.yml Makefile vite.config.ts tsconfig.json \
+		| while read -r f; do [ -f "$(CURDIR)/$$f" ] && ! cmp -s "$$f" "$(CURDIR)/$$f" && echo "$$f"; done; true; fi
 
 tag: ## Deploy: make tag tag=v1.2.3
 	git tag $(tag) && git push origin $(tag)

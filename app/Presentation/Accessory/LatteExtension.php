@@ -51,8 +51,8 @@ final class LatteExtension extends Extension
         $statsScript = El::el('script', [
             'src' => $this->umamiScriptUrl,
             'data-website-id' => $this->umamiWebsiteId,
+            'defer' => true,
         ]);
-        $statsScript->defer(val: true); // @phpstan-ignore argument.unknown
 
         return new Html($statsScript);
     }
