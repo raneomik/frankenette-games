@@ -109,6 +109,12 @@ rateLimiter:
             limit: 60
             interval: 1 minute
 
+        # ticking dice on my turn (FarklePresenter::handleSelect), apart from play: clicks must not use up the rolls
+        select:
+            policy: sliding_window
+            limit: 120
+            interval: 1 minute
+
         new-room:
             policy: sliding_window
             limit: 10

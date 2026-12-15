@@ -120,3 +120,21 @@ test('rematch! before the end: refused with a toast', function (): void {
     Assert::null($rematch->exception);
     Assert::contains('There is nothing to restart.', html_entity_decode($rematch->snippets()['snippet--toasts'] ?? '', ENT_QUOTES));
 });
+
+test('the dice ticked on my turn go live to the others, indices on the table only; off my turn, nothing', function (): void {
+    $players = [player('a', 'Alice'), player('b', 'Bob')];
+    $room = newRoom($players[0]);
+    $players[0]->request('game', ['room' => $room]);
+    $players[1]->request('game', ['room' => $room]);
+
+    // a farkle passes the turn: roll until dice stay on the table
+    $turn = 0;
+    while (! str_contains(move($players[$turn], $room, 'roll')->snippets()['snippet--board'] ?? '', 'name="keep[]"')) {
+        $turn = 1 - $turn;
+    }
+
+    $sent = sent(move($players[$turn], $room, 'select', ['0', '9', 'x']), 'selected.stream.latte');
+    Assert::count(1, $sent);
+    Assert::same([0], $sent[0]['params']['selected']);
+    Assert::same([], sent(move($players[1 - $turn], $room, 'select', ['0']), 'selected.stream.latte'));
+});

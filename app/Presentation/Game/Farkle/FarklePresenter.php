@@ -51,6 +51,9 @@ final class FarklePresenter extends TurnBasedGamePresenter
             'nudgeUrl' => $this->streamLink('nudge!', [
                 'room' => $this->room,
             ]),
+            'selectUrl' => $this->streamLink('select!', [
+                'room' => $this->room,
+            ]),
         ];
     }
 
@@ -70,6 +73,7 @@ final class FarklePresenter extends TurnBasedGamePresenter
             'pickupUrl' => $this->template->pickupUrl,
             'rematchUrl' => $this->template->rematchUrl,
             'nudgeUrl' => $this->template->nudgeUrl,
+            'selectUrl' => $this->template->selectUrl,
         ] = PerLocale::resolve($this->streamParams(), $this->translator->getLocale());
     }
 
@@ -99,6 +103,25 @@ final class FarklePresenter extends TurnBasedGamePresenter
     public function handlePickup(string $room): void
     {
         $this->move($room, new Move('pickup'));
+    }
+
+    /**
+     * the dice I tick, shown live to the others (xfarkle-keep.ts); not stored: the roll or the bank sends the real keep
+     */
+    #[RateLimit(name: 'select')]
+    #[Requires(methods: 'POST')]
+    public function handleSelect(string $room): void
+    {
+        $this->room = $room;
+        $view = $this->view($room, (string) $this->me->id);
+        if ($view->myTurn) {
+            $this->publishView($room, 'selected', '', [
+                // only indices of the dice on the table: anything else in keep[] is dropped
+                'selected' => array_values(array_intersect(array_keys($view->dice), (array) $this->keep())),
+            ]);
+        }
+
+        $this->terminate();
     }
 
     /**

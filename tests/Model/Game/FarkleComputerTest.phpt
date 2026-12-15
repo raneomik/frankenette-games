@@ -72,3 +72,13 @@ test('nothing to take over: a fresh roll; dice on the table: keeps every scoring
     $hot = new FarkleState([new Player('a', 'Alice', 1)], seats: ['a', FarkleEngine::Computer], turn: 1, scores: [FarkleEngine::Computer => 1000], turnPoints: 250, dice: [1, 5]);
     Assert::equal(new Move('roll', ['keep' => [0, 1]]), $computer->move($hot)); // 400 but every die scored: rolls 6 fresh dice
 });
+
+test('near the goal: keeps the dice that land on it and banks, else gets closer without passing it', function (): void {
+    $computer = computer(mistakeOneIn: 0);
+    $near = static fn (int $score, array $dice, int $turnPoints = 0): FarkleState => new FarkleState([new Player('a', 'Alice', 1)], seats: ['a', FarkleEngine::Computer], turn: 1, scores: [FarkleEngine::Computer => $score], turnPoints: $turnPoints, dice: $dice);
+
+    Assert::equal(new Move('bank', ['keep' => [0, 1]]), $computer->move($near(9800, [1, 1, 5, 2, 3, 4]))); // 1+1 = 200, not 250
+    Assert::equal(new Move('bank', ['keep' => [0]]), $computer->move($near(9900, [1, 5, 5, 2, 3, 4]))); // 100 with one die, not 5+5
+    Assert::equal(new Move('bank', ['keep' => [2]]), $computer->move($near(9800, [1, 1, 5, 2, 3, 4], turnPoints: 150))); // 50 left: the 5
+    Assert::equal(new Move('roll', ['keep' => [0]]), $computer->move($near(9850, [1, 1, 2, 3, 4, 6]))); // 150 left: 100 for now, rolls on
+});

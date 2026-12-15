@@ -24,6 +24,19 @@ final class FarkleScore
     }
 
     /**
+     * the points of every selection of the dice, by bit mask (bit i = die i)
+     * @param list<int> $dice at most 6: 64 selections
+     * @return list<int|null> null: a die of the selection does not score
+     */
+    public static function selections(array $dice): array
+    {
+        return array_map(
+            static fn (int $mask): ?int => self::points(array_values(array_filter($dice, static fn (int $index): bool => 0 !== ($mask & (1 << $index)), ARRAY_FILTER_USE_KEY))),
+            range(0, (1 << \count($dice)) - 1),
+        );
+    }
+
+    /**
      * @param list<int> $dice
      * @return list<int> ascending
      */

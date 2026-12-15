@@ -142,29 +142,12 @@ final readonly class FarkleEngine implements GameEngine
             previousPlayer: null === $previous ? null : ($state->username($previous->player) ?? ''),
             previousRolls: $previous->rolls ?? [],
             previousBanked: $previous?->banked,
-            keepPoints: $myTurn ? $this->keepPoints($state->dice) : [],
+            keepPoints: $myTurn && [] !== $state->dice ? FarkleScore::selections($state->dice) : [], // the board's live turn counter looks the ticked dice up here: the rules stay on the server
             canPickup: null !== $pickup,
             pickupPoints: $pickup['points'] ?? 0,
             pickupDice: $pickup['dice'] ?? 0,
             previousPickup: $previous?->pickup['points'] ?? null,
             previousPickupDice: $previous?->pickup['dice'] ?? 0,
-        );
-    }
-
-    /**
-     * the board's live turn counter looks the ticked dice up here: the rules stay on the server
-     * @param list<int> $dice at most 6: 64 selections
-     * @return list<int|null>
-     */
-    private function keepPoints(array $dice): array
-    {
-        if ([] === $dice) {
-            return [];
-        }
-
-        return array_map(
-            static fn (int $mask): ?int => FarkleScore::points(array_values(array_filter($dice, static fn (int $index): bool => 0 !== ($mask & (1 << $index)), ARRAY_FILTER_USE_KEY))),
-            range(0, (1 << \count($dice)) - 1),
         );
     }
 

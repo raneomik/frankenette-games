@@ -2,16 +2,31 @@
  * <x-farkle-keep data-points="[…]" data-turn="400"> around the farkle dice: as dice are ticked, shows the turn total
  * ([data-total]), or [data-invalid] when a ticked die does not score, and enables the submit buttons only for a scoring
  * selection; Bank also needs data-min-bank (FarkleEngine::OpeningPoints until the score is opened), else [data-not-opened]. The points come from the server (one per selection, by bit mask): the rules are not duplicated here.
+ * On my turn, each change is also POSTed to data-select-url: the others see the dice ticked live.
  * Rendered by Naja snippets and Mercure streams alike: connectedCallback runs for each new board.
  */
 class XFarkleKeep extends HTMLElement {
     connectedCallback(): void {
-        this.addEventListener('change', this.update);
+        this.addEventListener('change', this.changed);
         this.update();
     }
 
     disconnectedCallback(): void {
-        this.removeEventListener('change', this.update);
+        this.removeEventListener('change', this.changed);
+    }
+
+    private changed = (): void => {
+        this.update();
+        this.share();
+    };
+
+    /**
+     * data-select-url (my turn only): the others see the dice I tick; fire and forget, the roll or the bank is what counts
+     */
+    private share(): void {
+        const form = this.querySelector('form');
+        if (this.dataset.selectUrl && form)
+            fetch(this.dataset.selectUrl, {method: 'POST', body: new FormData(form)}).catch(() => {});
     }
 
     private update = (): void => {
