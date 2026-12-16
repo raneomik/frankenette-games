@@ -8,7 +8,7 @@
     {if count($state->seats) <= 2}
         {var $them = $state->seats[1] ?? null}
         <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
-            {include tRoot('Game/template/_name.latte'), name: (string) $state->myName, class: text-right}
+            {include tRoot('Game/template/_name.latte'), name: (string) $state->myName, class: 'text-right'}
             <span class="badge badge-neutral">{$state->myScore}&nbsp;–&nbsp;{$them['score'] ?? 0}</span>
             {include tRoot('Game/template/_name.latte'), name: $them['name'] ?? $computer}
         </h2>

@@ -22,7 +22,7 @@
         {/if}
     </div>
 
-    <p n:class="min-h-7, text-lg, font-bold, $won ? text-success : ($lost ? text-error)">
+    <p n:class="'min-h-7 text-lg font-bold', $won ? text-success : ($lost ? text-error)">
         {if $state->revealed && $state->mine}
             {if !$won && !$lost}
                 {_'rps.draw'}
