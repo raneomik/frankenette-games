@@ -37,7 +37,7 @@
     "raneomik/nette-pwa": "^0.2.1",
     "contributte/translation": "^2.0",
     "raneomik/nette-rate-limiter": "^0.1",
-    "raneomik/nette-frankenphp-runtime": "^0.1",
+    "raneomik/nette-frankenphp-runtime": "^0.2",
     "raneomik/nette-realtime-contracts": "^0.2"
   },
   "require-dev": {
