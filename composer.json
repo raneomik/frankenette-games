@@ -44,7 +44,7 @@
     "nette/tester": "^2.5",
     "phpstan/phpstan-nette": "^2",
     "symplify/easy-coding-standard": "^13.0",
-    "raneomik/tracy-dark-mode": "^0.1",
+    "raneomik/tracy-dark-mode": "^0.2",
     "rector/rector": "^2.9"
   },
   "autoload": {

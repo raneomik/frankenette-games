@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2a62df6a966656c1512dcffc5074a04e",
+    "content-hash": "5faf5f7853947223068fc9f2030481a2",
     "packages": [
         {
             "name": "brick/math",
@@ -5006,16 +5006,16 @@
         },
         {
             "name": "raneomik/tracy-dark-mode",
-            "version": "v0.1.0",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/raneomik/tracy-dark-mode.git",
-                "reference": "8f67619a4aedf59d60158e47f109e56171c46d85"
+                "reference": "ae7dbc050aa9d28c20e2c3d436bfe6a642da24d3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/raneomik/tracy-dark-mode/zipball/8f67619a4aedf59d60158e47f109e56171c46d85",
-                "reference": "8f67619a4aedf59d60158e47f109e56171c46d85",
+                "url": "https://api.github.com/repos/raneomik/tracy-dark-mode/zipball/ae7dbc050aa9d28c20e2c3d436bfe6a642da24d3",
+                "reference": "ae7dbc050aa9d28c20e2c3d436bfe6a642da24d3",
                 "shasum": ""
             },
             "require": {
@@ -5027,7 +5027,9 @@
             },
             "require-dev": {
                 "nette/di": "^3.2",
-                "phpstan/phpstan-nette": "^2.0@stable"
+                "phpstan/phpstan-nette": "^2.0@stable",
+                "rector/rector": "dev-main",
+                "symplify/easy-coding-standard": "dev-main"
             },
             "suggest": {
                 "nette/di": "To enable it with one line of NEON, through DarkTracyExtension"
@@ -5061,9 +5063,9 @@
             ],
             "support": {
                 "issues": "https://github.com/raneomik/tracy-dark-mode/issues",
-                "source": "https://github.com/raneomik/tracy-dark-mode/tree/v0.1.0"
+                "source": "https://github.com/raneomik/tracy-dark-mode/tree/v0.2.0"
             },
-            "time": "2026-11-10T01:21:07+00:00"
+            "time": "2026-12-12T11:37:48+00:00"
         },
         {
             "name": "rector/rector",
