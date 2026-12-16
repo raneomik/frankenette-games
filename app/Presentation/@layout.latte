@@ -96,7 +96,7 @@
 
     </main>
 
-    <footer class="footer footer-horizontal bg-neutral text-neutral-content items-center p-3">
+    <footer class="footer footer-horizontal grid-cols-3 bg-neutral text-neutral-content items-center p-3">
         {block footer}
             <nav class="grid-flow-col gap-4 place-self-center justify-self-start">
                 <p>
@@ -109,7 +109,7 @@
                     </a>
                     © {date('Y')}</p>
             </nav>
-            <nav class="grid-flow-col gap-4 place-self-center justify-self-between">
+            <nav class="grid-flow-col gap-4 place-self-center">
                 <a href="https://frankenette.raneomik.fr/{locale()}"
                    class="btn-ghost"
                    aria-label="{_'app.parent'}"
