@@ -8,7 +8,7 @@
     {if count($state->seats) <= 2}
         {var $them = $state->seats[1] ?? null}
         <h2 class="card-title grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
-            {include tRoot('Game/template/_name.latte'), name: (string) $state->myName, class: text-right}
+            {include tRoot('Game/template/_name.latte'), name: (string) $state->myName, class: 'text-right'}
             <span class="badge badge-neutral">{$state->myScore}&nbsp;–&nbsp;{$them['score'] ?? 0}</span>
             {include tRoot('Game/template/_name.latte'), name: $them['name'] ?? $computer}
         </h2>
@@ -16,7 +16,7 @@
         <h2 class="sr-only">{_'farkle.scores'}</h2>
         <ol class="flex w-full flex-wrap justify-center gap-2">
             <li n:foreach="$state->seats as $seat"
-                n:class="'badge gap-2 max-w-40', $seat['current'] ? badge-primary : badge-neutral, $seat['me'] ? font-bold"
+                n:class="'badge gap-2 max-w-40', $seat['current'] ? 'badge-primary' : 'badge-neutral', $seat['me'] ? 'font-bold'"
                 n:attr="aria-current: $seat['current'] ? 'true' : null"
             >
                 {include tRoot('Game/template/_name.latte'), name: $seat['name'] ?? $computer}
@@ -112,7 +112,7 @@
         {var $die = 'grid aspect-square w-[calc((100%-1.5rem)/3)] sm:w-[calc((100%-2.5rem)/6)] place-items-center rounded-box'}
         {* POST: a roll changes state, a link could be followed by a prefetcher; the two buttons share the dice checkboxes *}
         <form method="post" action="{$rollUrl}"
-              data-naja-history="off" n:class="ajax, 'flex w-full flex-col items-center gap-4', $after ? reveal" n:attr="style: $after"
+              data-naja-history="off" n:class="'ajax flex w-full flex-col items-center gap-4', $after ? 'reveal'" n:attr="style: $after"
         >
             <div class="flex w-full max-w-xs flex-wrap justify-center gap-3 sm:max-w-none sm:gap-2">
                 {foreach $state->dice as $index => $face}
@@ -133,7 +133,7 @@
             {* Enter submits the first button: Bank when offered, the safe choice; a fresh roll before a take-over *}
             <div n:if="$state->canRoll" class="flex min-h-12 flex-wrap items-center justify-center gap-3">
                 <button n:if="$state->canBank" type="submit" formaction="{$bankUrl}" class="btn btn-primary">{_'farkle.bank'}</button>
-                <button type="submit" n:class="btn, $state->canBank ? 'btn-dash btn-sm sm:btn-md' : btn-primary" data-roll>
+                <button type="submit" n:class="'btn', $state->canBank ? 'btn-dash btn-sm sm:btn-md' : 'btn-primary'" data-roll>
                     {_($state->canBank ? 'farkle.keepRolling' : 'farkle.roll')}
                 </button>
                 <button n:if="$state->canPickup" type="submit" formaction="{$pickupUrl}" class="btn btn-secondary btn-outline" >
@@ -144,7 +144,7 @@
     </x-farkle-keep>
 
 
-    <p n:class="'flex h-10 items-center text-center text-lg font-bold', $after ? reveal" n:attr="style: $after"
+    <p n:class="'flex h-10 items-center text-center text-lg font-bold', $after ? 'reveal'" n:attr="style: $after"
         role="status">
             {if $state->outcome === App\Model\Game\Engine\Value\Result::Win}
                 <span class="text-success">{_'farkle.win'}</span>

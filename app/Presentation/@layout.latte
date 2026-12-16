@@ -74,7 +74,7 @@
                             <ul class="menu dropdown-content bg-base-100 rounded-box z-10 mt-2 p-2 shadow-lg">
                                 <li n:foreach="locales() as $l">
                                     <a n:href="this, locale: $l" lang="{$l}" hreflang="{$l}"
-                                       n:class="uppercase, $l === locale() ? menu-active"
+                                       n:class="'uppercase', $l === locale() ? 'menu-active'"
                                        n:attr="aria-current: $l === locale() ? 'true' : null">{$l}</a>
                                 </li>
                             </ul>

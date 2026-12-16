@@ -12,9 +12,9 @@
 
     <div class="flex h-42 items-center justify-center gap-6 text-8xl">
         {if $state->revealed && $state->mine}
-            <span n:class="$lost ? opacity-30" title="{_'game.you'}: {_"rps.hand.{$state->mine->value}"}">{$state->mine->emoji()}</span>
+            <span n:class="$lost ? 'opacity-30'" title="{_'game.you'}: {_"rps.hand.{$state->mine->value}"}">{$state->mine->emoji()}</span>
             <span class="text-xl font-bold opacity-50">{_'game.vs'}</span>
-            <span n:class="$won ? opacity-30" title="{$state->opponent}: {_"rps.hand.{$state->revealed->value}"}">{$state->revealed->emoji()}</span>
+            <span n:class="$won ? 'opacity-30'" title="{$state->opponent}: {_"rps.hand.{$state->revealed->value}"}">{$state->revealed->emoji()}</span>
         {elseif $state->opponent}
             <span title="{_'rps.hiddenHand'}">{$state->opponentPlayed ? '❕' : '❓'}</span>
         {else}
@@ -22,7 +22,7 @@
         {/if}
     </div>
 
-    <p n:class="min-h-7, text-lg, font-bold, $won ? text-success : ($lost ? text-error)">
+    <p n:class="'min-h-7 text-lg font-bold', $won ? 'text-success' : ($lost ? 'text-error')">
         {if $state->revealed && $state->mine}
             {if !$won && !$lost}
                 {_'rps.draw'}
