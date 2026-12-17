@@ -11,10 +11,14 @@ ARG GROUP_ID=1000
 
 WORKDIR /srv
 
+# PIE installs PHP extensions; substitutes to pecl
+COPY --from=ghcr.io/php/pie:bin /pie /usr/local/bin/pie
+
 RUN <<-EOF
 	set -eux
-	# TODO Change to apcu when 5.1.29 is released (https://github.com/krakjoe/apcu/releases)
-	install-php-extensions gmp mbstring intl opcache zip zlib krakjoe/apcu@66300e28647c16fef7672a5add532f4262b23a75
+	install-php-extensions gmp mbstring intl opcache zip zlib
+	# TODO Change to apcu/apcu when 5.1.29 is released (5.1.28 does not build on PHP 8.6)
+	pie install apcu/apcu:dev-master
 
 	groupadd --gid "${GROUP_ID}" app
 	useradd --uid "${USER_ID}" --gid app --create-home --shell /usr/sbin/nologin app
@@ -52,8 +56,9 @@ RUN <<-EOF
 	apt-get install -y --no-install-recommends file git sqlite3 unzip
 	rm -rf /var/lib/apt/lists/*
 	mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
-	# TODO Change to xdebug when 3.6.0 is released (https://github.com/xdebug/xdebug/releases)
-	install-php-extensions xdebug/xdebug@653e0443683790877b99e4e7a8adedf84b8e298b
+
+	# TODO Change to xdebug/xdebug when 3.6.0 is released
+	pie install xdebug/xdebug:dev-master
 	git config --system --add safe.directory /srv
 	chown app:app /srv
 EOF
