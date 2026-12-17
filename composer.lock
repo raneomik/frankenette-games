@@ -1175,16 +1175,16 @@
         },
         {
             "name": "nette/http",
-            "version": "v3.4.2",
+            "version": "v3.4.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/http.git",
-                "reference": "9dc3e7e8713c54024a612496a45ef06a1a2b0595"
+                "reference": "eab2d0fa5ded35bc20d237eff8abd461d5269662"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/http/zipball/9dc3e7e8713c54024a612496a45ef06a1a2b0595",
-                "reference": "9dc3e7e8713c54024a612496a45ef06a1a2b0595",
+                "url": "https://api.github.com/repos/nette/http/zipball/eab2d0fa5ded35bc20d237eff8abd461d5269662",
+                "reference": "eab2d0fa5ded35bc20d237eff8abd461d5269662",
                 "shasum": ""
             },
             "require": {
@@ -1198,7 +1198,7 @@
             "require-dev": {
                 "nette/di": "^3.2",
                 "nette/phpstan-rules": "^1.0",
-                "nette/security": "^3.2",
+                "nette/security": "^3.2 || ^4.0",
                 "nette/tester": "^2.6",
                 "phpstan/extension-installer": "^1.4@stable",
                 "phpstan/phpstan": "^2.2@stable",
@@ -1251,23 +1251,23 @@
             ],
             "support": {
                 "issues": "https://github.com/nette/http/issues",
-                "source": "https://github.com/nette/http/tree/v3.4.2"
+                "source": "https://github.com/nette/http/tree/v3.4.3"
             },
-            "time": "2026-10-23T13:29:19+00:00",
-            "published-time": "2026-10-23T13:58:23+00:00"
+            "time": "2026-12-16T17:16:18+00:00",
+            "published-time": "2026-12-16T17:40:48+00:00"
         },
         {
             "name": "nette/mail",
-            "version": "v4.2.3",
+            "version": "v4.2.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/mail.git",
-                "reference": "ad6b20edcc1d79932456c92c7c4bc213570a7674"
+                "reference": "a7926b5e2b041a623f94f4c5147efa8454a157a7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/mail/zipball/ad6b20edcc1d79932456c92c7c4bc213570a7674",
-                "reference": "ad6b20edcc1d79932456c92c7c4bc213570a7674",
+                "url": "https://api.github.com/repos/nette/mail/zipball/a7926b5e2b041a623f94f4c5147efa8454a157a7",
+                "reference": "a7926b5e2b041a623f94f4c5147efa8454a157a7",
                 "shasum": ""
             },
             "require": {
@@ -1293,7 +1293,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "4.1-dev"
+                    "dev-master": "4.2-dev"
                 }
             },
             "autoload": {
@@ -1331,10 +1331,10 @@
             ],
             "support": {
                 "issues": "https://github.com/nette/mail/issues",
-                "source": "https://github.com/nette/mail/tree/v4.2.3"
+                "source": "https://github.com/nette/mail/tree/v4.2.4"
             },
-            "time": "2026-11-06T01:09:26+00:00",
-            "published-time": "2026-11-06T01:28:21+00:00"
+            "time": "2026-12-16T18:11:27+00:00",
+            "published-time": "2026-12-16T18:12:43+00:00"
         },
         {
             "name": "nette/neon",
