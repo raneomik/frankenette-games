@@ -61,7 +61,7 @@ test('a move ahead of the opponent is refused and not written', function (): voi
     [$gamePlay, $store] = room(['a' => 'Alice', 'b' => 'Bob']);
     $gamePlay->play($engine, 'r1', 'a', hand('rock'));
     $e = Assert::exception(fn () => $gamePlay->play($engine, 'r1', 'a', hand('paper')), IllegalMove::class);
-    Assert::same('rps.notYet', $e->translationKey);
+    Assert::same('rps.notYet', $e?->translationKey);
     Assert::count(1, $store->load('r1'));
 });
 
@@ -69,7 +69,7 @@ test('no opponent: refused', function (): void {
     $engine = new RockPaperScissorsEngine();
     [$gamePlay, $store] = room(['a' => 'Alice']);
     $e = Assert::exception(fn () => $gamePlay->play($engine, 'r1', 'a', hand('rock')), IllegalMove::class);
-    Assert::same('rps.noOpponent', $e->translationKey);
+    Assert::same('rps.noOpponent', $e?->translationKey);
     Assert::same([], $store->load('r1'));
 });
 
@@ -77,7 +77,7 @@ test('unknown hand: refused', function (): void {
     $engine = new RockPaperScissorsEngine();
     [$gamePlay] = room(['a' => 'Alice', 'b' => 'Bob']);
     $e = Assert::exception(fn () => $gamePlay->play($engine, 'r1', 'a', hand('banana')), IllegalMove::class);
-    Assert::same('rps.unknownHand', $e->translationKey);
+    Assert::same('rps.unknownHand', $e?->translationKey);
 });
 
 test('solo: the computer draws a hand, nothing is stored', function (): void {
@@ -89,7 +89,7 @@ test('solo: the computer draws a hand, nothing is stored', function (): void {
 });
 
 test('solo: the computer is a strategy, its hand is the one revealed', function (): void {
-    $spock = new class implements ComputerPlayer {
+    $spock = new /** @implements ComputerPlayer<RockPaperScissorsState> */ class implements ComputerPlayer {
         public function move(State $state): Move
         {
             return new Move('hand', ['hand' => Hand::Spock->value]);

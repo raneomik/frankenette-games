@@ -20,6 +20,9 @@ final class LatteExtension extends Extension
 	) {
     }
 
+	/**
+	 * @return array<string, (\Closure(): mixed)|(\Closure(string): mixed)>
+	 */
 	public function getFunctions(): array
 	{
 		return [

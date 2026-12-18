@@ -71,7 +71,7 @@ test('opponent() agrees with the last other of players()', function (): void {
     }
     $rooms->join('r1', 'rps', 'b', 'Bob'); // a move: joinedAt refreshed, arrival order kept
     $others = array_values(array_filter($rooms->players('r1'), static fn (Player $player): bool => 'a' !== $player->userId));
-    Assert::same(end($others)->userId, $rooms->opponent('r1', 'a')?->userId);
+    Assert::same(array_last($others)?->userId, $rooms->opponent('r1', 'a')?->userId);
 });
 
 test('isPresent(): in this room, of this game', function (): void {

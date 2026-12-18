@@ -354,7 +354,7 @@ abstract class GamePresenter extends Nette\Application\UI\Presenter
         $room = $this->randomiser->id();
         $section = $this->getSession($this->engine()->key() . self::NewRoomsSection);
 
-        /** @var array<string, int> $rooms id => expiry */
+        // id => expiry
         $rooms = array_filter((array) $section->get('rooms'), static fn (mixed $expiry): bool => \is_int($expiry) && time() < $expiry);
         $rooms[$room] = new \DateTimeImmutable('+' . self::NewRoomTtl)->getTimestamp();
 

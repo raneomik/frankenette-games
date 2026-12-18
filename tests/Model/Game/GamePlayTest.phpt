@@ -48,7 +48,7 @@ test('an illegal move writes nothing', function (): void {
         fn () => $gamePlay->play(new CounterEngine(), 'r1', 'a', new Move('add', ['n' => 0])),
         IllegalMove::class,
     );
-    Assert::same('counter.positive', $e->translationKey);
+    Assert::same('counter.positive', $e?->translationKey);
     Assert::same([], $store->load('r1'));
 });
 

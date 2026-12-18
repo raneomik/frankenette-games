@@ -37,7 +37,7 @@
     "raneomik/nette-pwa": "^0.2.1",
     "contributte/translation": "^2.0",
     "raneomik/nette-rate-limiter": "^0.1",
-    "raneomik/nette-frankenphp-runtime": "^0.2",
+    "raneomik/nette-frankenphp-runtime": "^0.3",
     "raneomik/nette-realtime-contracts": "^0.2"
   },
   "require-dev": {
@@ -45,7 +45,9 @@
     "phpstan/phpstan-nette": "^2",
     "symplify/easy-coding-standard": "^13.0",
     "raneomik/tracy-dark-mode": "^0.2",
-    "rector/rector": "^2.9"
+    "rector/rector": "^2.9",
+    "phpstan/extension-installer": "^1.4",
+    "nette/phpstan-rules": "^1.0"
   },
   "autoload": {
     "psr-4": {
@@ -60,7 +62,8 @@
   "minimum-stability": "stable",
   "config": {
     "allow-plugins": {
-      "php-http/discovery": true
+      "php-http/discovery": true,
+      "phpstan/extension-installer": true
     }
   }
 }

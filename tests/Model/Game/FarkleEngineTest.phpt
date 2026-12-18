@@ -44,10 +44,13 @@ function room(array $players): array
     return [new GamePlay($database, $store = new EventStore($database), $rooms), $store, $rooms];
 }
 
+/**
+ * @param callable(): mixed $move
+ */
 function refused(callable $move, string $key): void
 {
     $e = Assert::exception($move, IllegalMove::class);
-    Assert::same($key, $e->translationKey);
+    Assert::same($key, $e?->translationKey);
 }
 
 function engine(int $seed = 1): FarkleEngine
@@ -92,11 +95,17 @@ function banked(string $userId, array $kept): array
     return [$userId, 'banked', ['kept' => $kept]];
 }
 
+/**
+ * @param list<int> $keep
+ */
 function roll(array $keep = []): Move
 {
     return new Move('roll', ['keep' => $keep]);
 }
 
+/**
+ * @param list<int> $keep
+ */
 function bank(array $keep): Move
 {
     return new Move('bank', ['keep' => $keep]);

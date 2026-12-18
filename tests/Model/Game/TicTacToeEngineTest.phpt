@@ -48,10 +48,13 @@ function mark(int $cell): Move
     return new Move('mark', ['cell' => $cell]);
 }
 
+/**
+ * @param callable(): mixed $move
+ */
 function refused(callable $move, string $key): void
 {
     $e = Assert::exception($move, IllegalMove::class);
-    Assert::same($key, $e->translationKey);
+    Assert::same($key, $e?->translationKey);
 }
 
 /**
@@ -206,7 +209,7 @@ test('solo: about 1 time in TicTacToeComputer::MistakeOneIn the computer plays a
 
     // a mistake is the next best score, never any free cell
     $scores = new TicTacToeComputer()->scores(new TicTacToeState($state->players, board: ['a', null, null, null, null, null, null, null, null], x: 'a'));
-    $secondBest = max(array_filter($scores, fn (int $score): bool => $score < $scores[4]));
+    $secondBest = max([PHP_INT_MIN, ...array_filter($scores, fn (int $score): bool => $score < $scores[4])]); // PHP_INT_MIN: max() needs a non-empty array
     Assert::same([$secondBest], array_values(array_unique(array_map(fn (int $cell): int => $scores[$cell], $mistakes))));
 });
 
@@ -300,7 +303,7 @@ test('opponent left before their first mark: X plays on against the computer', f
 test('the computer is a strategy: the engine plays whatever it chooses, through the same checks as a human', function (): void {
     $alice = [new Player('a', 'Alice', 1000)];
     $state = new TicTacToeState($alice);
-    $corner = new class implements ComputerPlayer {
+    $corner = new /** @implements ComputerPlayer<TicTacToeState> */ class implements ComputerPlayer {
         public function move(State $state): Move
         {
             return new Move('mark', ['cell' => 8]);
@@ -308,7 +311,7 @@ test('the computer is a strategy: the engine plays whatever it chooses, through 
     };
     Assert::same(8, new TicTacToeEngine(computer: $corner)->decide($state, 'a', mark(0))[1]->payload['cell']);
 
-    $cheat = new class implements ComputerPlayer {
+    $cheat = new /** @implements ComputerPlayer<TicTacToeState> */ class implements ComputerPlayer {
         public function move(State $state): Move
         {
             return new Move('mark', ['cell' => 0]); // the human's cell
